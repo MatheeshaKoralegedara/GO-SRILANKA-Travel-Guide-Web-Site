@@ -55,3 +55,27 @@ Follow these steps to run the project locally.
 1. Clone this repository:
    ```bash
    git clone https://github.com/MatheeshaKoralegedara/GO-SRILANKA-Travel-Guide-Web-Site.git
+
+
+   ## 📸 Screenshots
+
+### 🏠 Home Page
+<img width="1920" height="1080" alt="Screenshot (863)" src="https://github.com/user-attachments/assets/2cccec69-c41b-474d-aae4-905c36bcbca6" />
+
+### 🔐 Registration Page
+<img width="1920" height="1080" alt="Screenshot (864)" src="https://github.com/user-attachments/assets/aa1d0cb0-b0c9-448a-a8ab-bff1db8f0269" />
+
+### 🔐 Login Page
+<img width="1920" height="1080" alt="Screenshot (865)" src="https://github.com/user-attachments/assets/a2abc76d-336a-4e83-a6d5-77c13b09663b" />
+
+### 🗺️ Destinations Page
+<img width="1920" height="1080" alt="Screenshot (867)" src="https://github.com/user-attachments/assets/f42a05c7-22ed-455c-90d7-6e11ef642642" />
+
+### 🗺️ Destinations Page
+<img width="1920" height="1080" alt="Screenshot (868)" src="https://github.com/user-attachments/assets/e06d4c61-eb0b-4590-b5eb-7a5176fa3913" />
+
+### 📞 Book Now Page
+<img width="1920" height="1080" alt="Screenshot (869)" src="https://github.com/user-attachments/assets/b1232271-baab-483d-8240-c2c986e5a7bf" />
+
+
+
