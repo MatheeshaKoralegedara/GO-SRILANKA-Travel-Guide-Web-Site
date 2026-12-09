@@ -1,0 +1,8 @@
+# Local configuration with database credentials
+config.php
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

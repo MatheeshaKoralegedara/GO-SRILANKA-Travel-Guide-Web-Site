@@ -1,5 +1,5 @@
 <?php
-session_start(); 
+require_once __DIR__ . '/includes/security.php';
 
 
 if (!isset($_SESSION['user_id'])) {
@@ -331,7 +331,7 @@ if (!isset($_SESSION['user_id'])) {
                 <ul class="nav-links-list">
                     <li><a href="start.php">Home</a></li>
                     <li><a href="destination.php" class="active">Destinations</a></li>
-                    <li><a href="contact.html">Contact Us</a></li>
+                    <li><a href="contact.php">Contact Us</a></li>
                     <?php if (isset($_SESSION['user_id'])): ?>
                         <li><a href="logout.php">Logout (<?php echo htmlspecialchars($_SESSION['username']); ?>)</a></li>
                     <?php else: ?>
@@ -339,7 +339,7 @@ if (!isset($_SESSION['user_id'])) {
                     <?php endif; ?>
                 </ul>
                 <?php if (isset($_SESSION['user_id'])): ?>
-                    <button class="book-now-btn"><a href="booknow.html">Book Now</a></button>
+                    <button class="book-now-btn"><a href="booknow.php">Book Now</a></button>
                 <?php else: ?>
                     <button class="book-now-btn"><a href="start.php?login_required=true">Book Now</a></button>
                 <?php endif; ?>

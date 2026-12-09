@@ -1,21 +1,31 @@
 <?php
+require_once __DIR__ . '/includes/security.php';
+require_login();
+require_once __DIR__ . '/db_connect.php';
 
-$conn = mysqli_connect("localhost", "root", "", "gsl_database");
+// Show one booking, and only if it belongs to the logged-in user.
+$bookingId = filter_var($_GET['id'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+$booking   = null;
 
-if (!$conn) {
-    die("Connection failed: " . mysqli_connect_error());
+if ($bookingId !== false) {
+    $userId = (int) $_SESSION['user_id'];
+    $stmt = $conn->prepare('SELECT * FROM bookings WHERE id = ? AND user_id = ? LIMIT 1');
+    $stmt->bind_param('ii', $bookingId, $userId);
+    $stmt->execute();
+    $booking = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
 }
 
-
-$sql = "SELECT * FROM bookings ORDER BY id DESC LIMIT 1";
-$result = mysqli_query($conn, $sql);
-
-
+if (!$booking) {
+    http_response_code(404);
+}
+$justSubmitted = isset($_GET['submitted']);
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Booking Details</title>
     <style>
         body {
@@ -32,7 +42,14 @@ $result = mysqli_query($conn, $sql);
             border: 2px solid #c3e6cb;
             border-radius: 10px;
             font-size: 18px;
-            margin-bottom: 30px;
+            margin: 0 auto 30px;
+            max-width: 600px;
+        }
+
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-color: #f5c6cb;
         }
 
         .details-container {
@@ -71,29 +88,28 @@ $result = mysqli_query($conn, $sql);
 </head>
 <body>
 
-<?php
-if (mysqli_num_rows($result) > 0) {
-    $row = mysqli_fetch_assoc($result);
-    echo "<div class='message'>Booking request submitted successfully!</div>";
-    echo "<div class='details-container'>
-            <h2>Your Booking Details</h2>
-            <p><strong>Full Name:</strong> " . htmlspecialchars($row['full_name']) . "</p>
-            <p><strong>Email:</strong> " . htmlspecialchars($row['email']) . "</p>
-            <p><strong>Phone:</strong> " . htmlspecialchars($row['phone']) . "</p>
-            <p><strong>Destination:</strong> " . htmlspecialchars($row['destination']) . "</p>
-            <p><strong>Adults:</strong> " . htmlspecialchars($row['adults']) . "</p>
-            <p><strong>Children:</strong> " . htmlspecialchars($row['children']) . "</p>
-            <p><strong>Travel Date:</strong> " . htmlspecialchars($row['travel_date']) . "</p>
-            <p><strong>Duration:</strong> " . htmlspecialchars($row['duration']) . " days</p>
-            <p><strong>Special Requests:</strong> " . nl2br(htmlspecialchars($row['special_requests'])) . "</p>
-            <a class='back-link' href='start.php'>← Back to Home</a>
-          </div>";
-} else {
-    echo "<div class='message' style='background-color:#f8d7da; color:#721c24;'>No booking records found.</div>";
-}
-
-mysqli_close($conn);
-?>
+<?php if ($booking): ?>
+    <?php if ($justSubmitted): ?>
+        <div class="message">Booking request submitted successfully!</div>
+    <?php endif; ?>
+    <div class="details-container">
+        <h2>Your Booking Details</h2>
+        <p><strong>Booking reference:</strong> GSL-<?= e(str_pad((string) $booking['id'], 5, '0', STR_PAD_LEFT)) ?></p>
+        <p><strong>Full Name:</strong> <?= e($booking['full_name']) ?></p>
+        <p><strong>Email:</strong> <?= e($booking['email']) ?></p>
+        <p><strong>Phone:</strong> <?= e($booking['phone'] ?? '—') ?></p>
+        <p><strong>Destination:</strong> <?= e($booking['destination']) ?></p>
+        <p><strong>Adults:</strong> <?= e($booking['adults']) ?></p>
+        <p><strong>Children:</strong> <?= e($booking['children']) ?></p>
+        <p><strong>Travel Date:</strong> <?= e($booking['travel_date']) ?></p>
+        <p><strong>Duration:</strong> <?= e($booking['duration']) ?> days</p>
+        <p><strong>Special Requests:</strong> <?= nl2br(e($booking['special_requests'] ?? '')) ?></p>
+        <a class="back-link" href="start.php">← Back to Home</a>
+    </div>
+<?php else: ?>
+    <div class="message error">Booking not found.</div>
+    <a class="back-link" href="booknow.php">Make a booking</a>
+<?php endif; ?>
 
 </body>
 </html>

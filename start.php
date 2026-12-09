@@ -1,5 +1,5 @@
 <?php
-session_start(); 
+require_once __DIR__ . '/includes/security.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -573,10 +573,10 @@ session_start();
                     <li><a href="start.php">Home</a></li>
                     <?php if (isset($_SESSION['user_id'])): ?>
                         <li><a href="destination.php">Destinations</a></li>
-                        <li><a href="contact.html">Contact Us</a></li>
+                        <li><a href="contact.php">Contact Us</a></li>
                     <?php else: ?>
                         <li><a href="#" class="protected-link-js" data-target="destination.php">Destinations</a></li>
-                        <li><a href="#" class="protected-link-js" data-target="contact.php">Contact Us</a></li>
+                        <li><a href="contact.php">Contact Us</a></li>
                     <?php endif; ?>
 
                     <?php if (isset($_SESSION['user_id'])): ?>
@@ -587,9 +587,9 @@ session_start();
                 </ul>
 
                 <?php if (isset($_SESSION['user_id'])): ?>
-                    <button class="book-now-btn-nav"><a href="booknow.html">Book Now</a></button>
+                    <button class="book-now-btn-nav"><a href="booknow.php">Book Now</a></button>
                 <?php else: ?>
-                    <button class="book-now-btn-nav"><a href="#" class="protected-link-js" data-target="booknow.html">Book Now</a></button>
+                    <button class="book-now-btn-nav"><a href="#" class="protected-link-js" data-target="booknow.php">Book Now</a></button>
                 <?php endif; ?>
             </div>
             <div class="burger">
@@ -646,6 +646,7 @@ session_start();
                 }
                 ?>
                 <form class="login-form" action="process_login.php" method="POST">
+                    <?= csrf_field() ?>
                     <label for="username">Username/Email</label>
                     <input type="text" id="username" name="username" required>
 
@@ -669,6 +670,7 @@ session_start();
                 }
                 ?>
                 <form class="registration-form" action="register.php" method="POST">
+                    <?= csrf_field() ?>
                     <label for="reg_username">Username</label>
                     <input type="text" id="reg_username" name="reg_username" required>
 
