@@ -30,19 +30,20 @@ $page = [
     'navOverlay' => true,
     'bodyClass'  => 'page-home',
     'description' => 'Plan a Sri Lanka trip by season: beaches, hill country, ancient cities and wildlife, with the best months for each place and easy trip requests.',
-    'jsonLd'     => [
-        [
+    // Tell search engines about the business; left out on the portfolio demo, which isn't a real one.
+    'jsonLd'     => is_demo() ? [] : [
+        array_filter([
             '@context'    => 'https://schema.org',
             '@type'       => 'TravelAgency',
             'name'        => 'GO SRILANKA',
             'url'         => site_url('start.php'),
             'logo'        => site_url('assets/img/favicon.svg'),
             'image'       => site_url('assets/img/ella.webp'),
-            'telephone'   => '+94 77 400 0022',
-            'email'       => 'info@gosrilanka.com',
+            'telephone'   => contact_info()['phone'] ?: null,
+            'email'       => contact_info()['email'] ?: null,
             'address'     => ['@type' => 'PostalAddress', 'addressLocality' => 'Kelaniya', 'addressCountry' => 'LK'],
             'areaServed'  => 'Sri Lanka',
-        ],
+        ], fn ($value) => $value !== null),
     ],
 ];
 require __DIR__ . '/includes/layout/header.php';

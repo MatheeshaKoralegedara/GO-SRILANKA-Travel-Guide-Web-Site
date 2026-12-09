@@ -91,4 +91,14 @@ $canonicalUrl = site_url($page['canonical']);
 </head>
 <body class="<?= e($page['bodyClass']) ?>">
 <a class="skip-link" href="<?= $page['baseHref'] ? e(strtok($_SERVER['REQUEST_URI'] ?? '', '#')) : '' ?>#main">Skip to main content</a>
+<?php
+// Portfolio demo notice. Pages with the see-through header (home) show it inside the header (nav.php),
+// because that header is positioned over the hero photo.
+$demoBanner = is_demo()
+    ? '<p class="demo-banner"><strong>Portfolio demo:</strong> this isn’t a real travel agency. Bookings and messages aren’t real, so please don’t enter real personal details.</p>'
+    : '';
+if (!$page['navOverlay']) {
+    echo $demoBanner;
+}
+?>
 <?php require __DIR__ . '/nav.php'; ?>

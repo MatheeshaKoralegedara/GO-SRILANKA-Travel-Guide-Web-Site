@@ -1,3 +1,6 @@
+# No file listings for folders without an index page (e.g. /assets/img/).
+Options -Indexes
+
 # Block web access to Composer's files and libraries (they are only loaded by the site's PHP).
 RedirectMatch 404 /vendor/
 <FilesMatch "^composer\.(json|lock)$">

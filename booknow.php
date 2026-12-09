@@ -68,6 +68,9 @@ require __DIR__ . '/includes/layout/header.php';
         <p class="breadcrumb"><a href="start.php">Home</a> / Book a trip</p>
         <h1>Book your trip</h1>
         <p class="lead">Four short steps. Nothing is charged now — our team confirms availability and price by email.</p>
+        <?php if (is_demo()): ?>
+            <p class="demo-note">This is a portfolio demo: try the booking steps freely, but use made-up details. No trip is booked and nobody will contact you.</p>
+        <?php endif; ?>
     </header>
 
     <ol class="wizard-progress" aria-label="Booking steps">

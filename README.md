@@ -104,6 +104,11 @@ Import the files in `database/migrations/` that you haven't run yet, in order, t
 
 ### 🌍 Going live
 
+**Step-by-step guide for a free demo on InfinityFree: [docs/DEPLOY.md](docs/DEPLOY.md).**
+
+- `tools/build-live.php` builds an upload package in `build/` (not committed): the site files with a live `config.php`, the 404 path fixed for the domain root, and `live-database.sql` ready for phpMyAdmin.
+- `'demo_mode' => true` in `config.php` shows "Portfolio demo" notices; the `contact` settings replace the phone, email and address shown on the site; `'mail' => ['driver' => 'off']` sends nothing; `'debug' => false` hides PHP errors from visitors.
+- `index.php` sends visitors from the site's root to `start.php`.
 - Use HTTPS. The session cookie is then sent over HTTPS only.
 - Set `site_url` in `config.php` so links in emails and link previews use your real address.
 - In `.htaccess`, change the `ErrorDocument` path if the site isn't in a folder called `GO-SRILANKA-Travel-Guide-Web-Site`.
@@ -122,7 +127,7 @@ Import the files in `database/migrations/` that you haven't run yet, in order, t
 │   └── layout/           header, navigation, footer (site and admin)
 ├── assets/css, js, img/  styles, scripts, WebP images
 ├── database/             schema.sql, seed.sql, migrations/
-├── tools/                command-line helpers (make-admin.php, optimize-image.php)
+├── tools/                command-line helpers (make-admin.php, optimize-image.php, build-live.php)
 ├── storage/mail/         emails saved by the 'log' mail driver (not committed)
 └── docs/screenshots/     README images
 ```

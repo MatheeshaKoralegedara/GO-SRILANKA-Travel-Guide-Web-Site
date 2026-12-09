@@ -5,6 +5,7 @@
  *   driver 'log'  -> nothing is sent; each email is saved as an .eml file in storage/mail/
  *                    (double-click to open it in Outlook / Thunderbird). Good for XAMPP.
  *   driver 'smtp' -> sent through your SMTP server with PHPMailer (run `composer install` once).
+ *   driver 'off'  -> no emails at all, nothing saved (public demo: visitors' details aren't kept in files).
  *
  * Sending never stops the page: a failure is written to the PHP error log and send_mail() returns false.
  */
@@ -39,6 +40,9 @@ function send_mail(string $to, array $message, ?string $replyTo = null): bool
     }
 
     $config = mail_config();
+    if ($config['driver'] === 'off') {
+        return true;
+    }
 
     try {
         $mailer = phpmailer_available() ? build_phpmailer($config, $to, $message, $replyTo) : null;
