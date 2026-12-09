@@ -22,11 +22,11 @@ The site includes:
 
 ## ✨ Features
 
-- 🗺️ **Destination Pages** – Kandy, Ella, Galle, Trincomalee, Hambantota, Bundala, Kurunegala, and others.
+- 🗺️ **Destinations** – Six destinations from the database with search, interest and travel-month filters, an island map, and a detail page for each (things to do, a 12-month season bar, map and a "Plan this trip" box).
 - 📷 **Photo Galleries** – Visual highlights of each location.
 - 📩 **Contact Form** – Visitors can reach out via `contact.php`.
-- 🛎️ **Booking Form** – `booknow.php` for reserving trips.
-- 🔐 **User Management** – Registration and login handled with PHP & database (`register.php`, `process_login.php`, `logout.php`).
+- 🛎️ **Booking Wizard** – `booknow.php` plans a trip in 4 steps (trip, travellers, stay & extras, review) with a live trip summary; it still works without JavaScript. Each request gets a reference like GSL-00001 and a status.
+- 🔐 **Sign in** – One page (`login.php`) to sign in or create an account; it returns you to the page you were on.
 - 📱 **Responsive Design** (works on desktop & mobile).
 
 ---
@@ -58,7 +58,7 @@ Follow these steps to run the project locally.
    ```
 2. Copy the project folder into `C:\xampp\htdocs\` (or your web server's root) and start **Apache** and **MySQL** in XAMPP.
 3. Create the database: open phpMyAdmin → **Import** → choose `database/schema.sql`, then import `database/seed.sql` (the destination content).
-   - Already have an older `gsl_database` from before v2? Import `database/migrations/001_link_bookings_to_users.sql` once first.
+   - Already have an older `gsl_database`? Import the files in `database/migrations/` you have not run yet, in order (`001_link_bookings_to_users.sql`, then `002_ui_v2.sql`), before `seed.sql`.
    - Re-importing `schema.sql` is safe: it only creates tables that are missing. Re-importing `seed.sql` resets the destination content.
 4. Copy `config.example.php` to `config.php` and set your database user and password. (`config.php` is not committed.)
 5. Open `http://localhost/GO-SRILANKA-Travel-Guide-Web-Site/start.php`.

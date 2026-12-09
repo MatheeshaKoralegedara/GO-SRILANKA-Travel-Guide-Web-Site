@@ -1,92 +1,169 @@
 /* Destinations list (destination.php) */
 
-.page-destinations {
-    background-color: #080808;
-    color: #f0f0f0;
+.explore {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 32px;
+    padding-bottom: 80px;
 }
 
-.destinations-section {
-    max-width: 1200px;
-    width: 100%;
-    margin: 0 auto;
-    padding: 40px 20px;
-}
-
-.destinations-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-    gap: 25px;
-}
-
-.destination-card {
-    position: relative;
+.explore__side {
+    flex: 1 1 300px;
+    max-width: 380px;
     display: flex;
     flex-direction: column;
-    background-color: var(--color-surface);
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-    transition: transform 0.3s;
+    gap: 20px;
 }
 
-.destination-card:hover {
-    transform: translateY(-5px);
+.explore__results {
+    flex: 999 1 520px;
+    min-width: 0;
 }
 
-.destination-card img {
+@media (max-width: 860px) {
+    .explore__side {
+        max-width: none;
+    }
+}
+
+/* ---------- Map ---------- */
+.map-card {
+    padding: 20px;
+    border-radius: 20px;
+    background-color: #ddebe6;
+}
+
+.map-card__title {
+    margin-bottom: 12px;
+    font-size: 17px;
+    font-family: var(--font-body);
+    font-weight: 600;
+}
+
+.island-map {
+    position: relative;
     width: 100%;
-    height: 180px;
-    object-fit: cover;
+    max-width: 300px;
+    margin: 0 auto;
+    aspect-ratio: 235 / 405;
 }
 
-.province-tag {
+.island-map > img {
+    width: 100%;
+    height: 100%;
+}
+
+.map-pin {
     position: absolute;
-    top: 0;
-    left: 0;
-    padding: 5px 10px;
-    font-size: 12px;
-    background: #444;
-    color: #fff;
-    border-radius: 0 0 8px 0;
-}
-
-.destination-card h2 {
-    color: var(--color-text);
-    font-size: 20px;
-    margin: 16px 16px 8px;
-}
-
-.destination-card p {
-    margin: 0 16px 10px;
-    font-size: 14px;
-    color: #555;
-}
-
-.destination-card ul {
-    margin: 0 16px 10px;
-    padding-left: 18px;
-    font-size: 14px;
-    color: #555;
-}
-
-.details-button {
-    display: block;
-    margin: auto 16px 16px;
-    padding: 10px;
-    border-radius: 6px;
-    background-color: #000;
-    color: #fff;
-    text-align: center;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 24px;
+    transform: translate(-8px, -50%);
     text-decoration: none;
-    font-weight: 500;
-    transition: background-color 0.3s ease;
+    transition: opacity 0.2s ease;
 }
 
-.details-button:hover {
-    background-color: #1d2e7b;
+.map-pin__dot {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background-color: var(--green);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
-.destinations-empty {
-    text-align: center;
-    padding: 40px;
+.map-pin__label {
+    padding: 2px 6px;
+    border-radius: 6px;
+    background-color: #fff;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.map-pin:hover .map-pin__dot,
+.map-pin:focus-visible .map-pin__dot {
+    background-color: var(--saffron);
+}
+
+.map-pin.is-dimmed {
+    opacity: 0.4;
+}
+
+/* Pins on the east side: label on the left of the dot so it stays on the map */
+.map-pin--label-left {
+    flex-direction: row-reverse;
+    transform: translate(calc(-100% + 8px), -50%);
+}
+
+/* ---------- Filters ---------- */
+.filter-card {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 22px;
+}
+
+.filter-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.filter-card__head h2 {
+    font-family: var(--font-body);
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.filter-card__head a {
+    font-weight: 600;
+    padding: 10px 0;
+}
+
+.filter-card fieldset {
+    border: 0;
+}
+
+.filter-card legend {
+    margin-bottom: 8px;
+}
+
+/* Radio buttons shown as pills */
+.pill-radio {
+    position: relative;
+    min-height: 40px;
+    padding: 0 14px;
+}
+
+.pill-radio input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.pill-radio:has(input:checked) {
+    background-color: var(--green);
+    border-color: var(--green);
+    color: #fff;
+}
+
+.pill-radio:has(input:focus-visible) {
+    outline: 3px solid var(--saffron);
+    outline-offset: 2px;
+}
+
+/* ---------- Results ---------- */
+.results-count {
+    margin-bottom: 16px;
+    color: var(--ink-soft);
+}
+
+.results-count strong {
+    color: var(--ink);
 }

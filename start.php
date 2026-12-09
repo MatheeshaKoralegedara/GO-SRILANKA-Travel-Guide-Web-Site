@@ -1,91 +1,141 @@
 <?php
 require_once __DIR__ . '/includes/security.php';
 
+// Old links (before the sign-in page existed) opened a login popup here.
+if (isset($_GET['login_required'])) {
+    header('Location: ' . login_url('destination.php'));
+    exit;
+}
+
+require_once __DIR__ . '/db_connect.php';
+require_once __DIR__ . '/includes/destinations.php';
+
+$destinations = get_published_destinations($conn);
+$interests    = all_interests($destinations);
+$month        = (int) date('n');
+
+// Destinations that are ideal this month come first.
+usort($destinations, fn ($a, $b) =>
+    (int) in_array($month, destination_months($b), true) <=> (int) in_array($month, destination_months($a), true));
+
 $page = [
-    'title'      => 'Welcome',
-    'css'        => ['home'],
-    'js'         => ['auth-modal'],
+    'title'      => 'Explore the Beauty of Sri Lanka',
+    'css'        => ['cards', 'home'],
+    'js'         => ['home'],
     'active'     => 'home',
     'navOverlay' => true,
     'bodyClass'  => 'page-home',
 ];
 require __DIR__ . '/includes/layout/header.php';
-
-// One-time messages set by process_login.php / register.php.
-$flash = [];
-foreach (['login_error', 'registration_success', 'registration_error'] as $key) {
-    $flash[$key] = $_SESSION[$key] ?? null;
-    unset($_SESSION[$key]);
-}
 ?>
 <main>
-    <section class="home-hero" style="--hero-image: url('assets/img/home-hero.webp')">
-        <div class="container home-hero__content">
-            <p class="home-hero__subtitle">Welcome to GO SRILANKA</p>
-            <h1 class="home-hero__title">Explore the Beauty of <br>Sri Lanka</h1>
-            <p class="home-hero__description">
-                Welcome to our travel website! We specialize in creating unforgettable journeys across the globe,
-                with a special focus on the tropical paradise of Sri Lanka. From pristine beaches and lush forests
-                to ancient heritage and vibrant cities, discover the magic of travel with us.
-            </p>
-            <?php if (is_logged_in()): ?>
-                <a href="destination.php" class="glass-button">Start Your Journey <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-            <?php else: ?>
-                <a href="start.php?login_required=true" class="glass-button js-open-login">Start Your Journey <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-            <?php endif; ?>
+    <!-- HERO + SEARCH -->
+    <section class="hero">
+        <img class="hero__image" src="assets/img/ella.webp" alt="" width="1920" height="986" fetchpriority="high">
+        <div class="container hero__content">
+            <p class="eyebrow hero__eyebrow">Your island travel guide</p>
+            <h1 class="hero__title">Explore the Beauty of Sri Lanka</h1>
+            <p class="hero__text">Beaches, hill country, ancient cities and wildlife — find the right place for the month you travel, then book it in a few steps.</p>
+
+            <form class="search-bar" action="destination.php" method="GET" role="search" aria-label="Find a destination">
+                <label class="search-bar__field">
+                    <span>Where to?</span>
+                    <select name="slug">
+                        <option value="">Anywhere in Sri Lanka</option>
+                        <?php foreach ($destinations as $destination): ?>
+                            <option value="<?= e($destination['slug']) ?>"><?= e($destination['name']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <label class="search-bar__field">
+                    <span>When</span>
+                    <select name="month">
+                        <option value="">Any month</option>
+                        <?php foreach (MONTH_NAMES as $number => $name): ?>
+                            <option value="<?= $number ?>"<?= $number === $month ? ' selected' : '' ?>><?= e($name) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <label class="search-bar__field">
+                    <span>Interested in</span>
+                    <select name="interest">
+                        <option value="">Everything</option>
+                        <?php foreach ($interests as $interest): ?>
+                            <option value="<?= e($interest) ?>"><?= e($interest) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <button type="submit" class="btn btn--primary search-bar__submit">
+                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                    Search
+                </button>
+            </form>
         </div>
     </section>
+
+    <!-- SEASON-AWARE PICKS -->
+    <section class="section container" aria-labelledby="season-title">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Plan by season</p>
+                <h2 id="season-title">Where to go in <span data-month-name><?= e(MONTH_NAMES[$month]) ?></span></h2>
+            </div>
+            <p>Sri Lanka has two monsoons, so the best coast changes through the year. Pick a month and filter by what you love.</p>
+        </div>
+
+        <div class="season-filters">
+            <div class="pill-group" role="group" aria-label="Travel month">
+                <?php foreach (MONTH_NAMES as $number => $name): ?>
+                    <button type="button" class="pill" data-month="<?= $number ?>" aria-pressed="<?= $number === $month ? 'true' : 'false' ?>">
+                        <abbr title="<?= e($name) ?>"><?= e(substr($name, 0, 3)) ?></abbr>
+                    </button>
+                <?php endforeach; ?>
+            </div>
+            <div class="pill-group" role="group" aria-label="Interest">
+                <button type="button" class="pill pill--accent" data-interest="" aria-pressed="true">All</button>
+                <?php foreach ($interests as $interest): ?>
+                    <button type="button" class="pill pill--accent" data-interest="<?= e($interest) ?>" aria-pressed="false"><?= e($interest) ?></button>
+                <?php endforeach; ?>
+            </div>
+        </div>
+
+        <div class="dest-grid" data-season-grid aria-live="polite">
+            <?php
+            $headingLevel = 3;
+            foreach ($destinations as $destination) {
+                require __DIR__ . '/templates/partials/destination-card.php';
+            }
+            ?>
+        </div>
+        <p class="empty-state" data-season-empty hidden>No destinations match that interest yet.</p>
+    </section>
+
+    <!-- WHY US -->
+    <section class="container features" aria-label="Why plan with GO SRILANKA">
+        <div class="feature">
+            <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+            <h3>Plan by season</h3>
+            <p>Every destination shows its best months, so you never land on a rainy coast.</p>
+        </div>
+        <div class="feature">
+            <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>
+            <h3>See it on the map</h3>
+            <p>Find where each city sits on the island and pick places that fit one route.</p>
+        </div>
+        <div class="feature">
+            <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            <h3>Book in 4 steps</h3>
+            <p>Choose your trip, travellers and extras, then send a request — no payment up front.</p>
+        </div>
+    </section>
+
+    <!-- CALL TO ACTION -->
+    <section class="container cta-band">
+        <div>
+            <h2>Not sure where to start?</h2>
+            <p>Tell us when you’re coming and what you love, and our team will suggest a route.</p>
+        </div>
+        <a href="booknow.php" class="btn btn--accent btn--large">Start planning</a>
+    </section>
 </main>
-
-<div id="loginModal" class="modal" role="dialog" aria-modal="true" aria-label="Login or register">
-    <div class="modal-content">
-        <button type="button" class="close-button" aria-label="Close">&times;</button>
-
-        <div class="modal-tabs" role="tablist">
-            <button type="button" class="tab-button active" data-tab="login" role="tab" aria-selected="true">Login</button>
-            <button type="button" class="tab-button" data-tab="register" role="tab" aria-selected="false">Register</button>
-        </div>
-
-        <div id="login-tab-content" class="tab-content active" role="tabpanel">
-            <h2>Login to Your Account</h2>
-            <?php if ($flash['login_error']): ?>
-                <p class="error-message"><?= e($flash['login_error']) ?></p>
-            <?php endif; ?>
-            <?php if ($flash['registration_success']): ?>
-                <p class="success-message"><?= e($flash['registration_success']) ?></p>
-            <?php endif; ?>
-
-            <form class="auth-form" action="process_login.php" method="POST">
-                <?= csrf_field() ?>
-                <label for="username">Username/Email</label>
-                <input type="text" id="username" name="username" autocomplete="username" required>
-                <label for="password">Password</label>
-                <input type="password" id="password" name="password" autocomplete="current-password" required>
-                <button type="submit">Login</button>
-                <p class="auth-form__links">Don't have an account? <a href="#" data-show-tab="register">Register here</a></p>
-            </form>
-        </div>
-
-        <div id="register-tab-content" class="tab-content" role="tabpanel">
-            <h2>Register New Account</h2>
-            <?php if ($flash['registration_error']): ?>
-                <p class="error-message"><?= e($flash['registration_error']) ?></p>
-            <?php endif; ?>
-
-            <form class="auth-form" action="register.php" method="POST">
-                <?= csrf_field() ?>
-                <label for="reg_username">Username</label>
-                <input type="text" id="reg_username" name="reg_username" autocomplete="username" minlength="3" maxlength="30" required>
-                <label for="reg_email">Email</label>
-                <input type="email" id="reg_email" name="reg_email" autocomplete="email" required>
-                <label for="reg_password">Password</label>
-                <input type="password" id="reg_password" name="reg_password" autocomplete="new-password" minlength="8" required>
-                <label for="reg_confirm_password">Confirm Password</label>
-                <input type="password" id="reg_confirm_password" name="reg_confirm_password" autocomplete="new-password" minlength="8" required>
-                <button type="submit">Register</button>
-                <p class="auth-form__links">Already have an account? <a href="#" data-show-tab="login">Login here</a></p>
-            </form>
-        </div>
-    </div>
-</div>
 <?php require __DIR__ . '/includes/layout/footer.php'; ?>

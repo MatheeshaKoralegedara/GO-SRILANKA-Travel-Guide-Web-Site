@@ -1,40 +1,110 @@
 <?php
-/** @var array $destinations from destination.php */
+/**
+ * @var array $allDestinations every published destination (for the map)
+ * @var array $destinations    the ones matching the filters
+ * @var array $interests
+ * @var array $filters         ['q' => string, 'interest' => string, 'month' => ?int]
+ */
 
 $page = [
-    'title'     => 'Destinations',
-    'css'       => ['destinations'],
-    'active'    => 'destinations',
-    'bodyClass' => 'page-destinations',
+    'title'  => 'Destinations',
+    'css'    => ['cards', 'destinations'],
+    'js'     => ['destinations'],
+    'active' => 'destinations',
 ];
 require __DIR__ . '/../includes/layout/header.php';
-?>
-<main class="destinations-section">
-    <h1 class="visually-hidden">Destinations</h1>
-    <div class="destinations-grid">
-        <?php foreach ($destinations as $destination): ?>
-            <?php $detailUrl = 'destination.php?slug=' . rawurlencode($destination['slug']); ?>
-            <article class="destination-card">
-                <img src="assets/img/<?= e($destination['image']) ?>" alt="<?= e($destination['name']) ?>" loading="lazy" width="400" height="180">
-                <span class="province-tag"><?= e($destination['province']) ?></span>
-                <h2><?= e($destination['name']) ?></h2>
-                <p><?= e($destination['card_summary']) ?></p>
-                <ul>
-                    <?php foreach (text_lines($destination['card_highlights']) as $highlight): ?>
-                        <li><?= e($highlight) ?></li>
-                    <?php endforeach; ?>
-                </ul>
-                <p><strong>Best time:</strong> <?= e($destination['best_time']) ?></p>
-                <?php if (!empty($destination['nearby'])): ?>
-                    <p><strong>Nearby:</strong> <?= e($destination['nearby']) ?></p>
-                <?php endif; ?>
-                <a href="<?= e($detailUrl) ?>" class="details-button">View Details<span class="visually-hidden"> about <?= e($destination['name']) ?></span></a>
-            </article>
-        <?php endforeach; ?>
-    </div>
 
-    <?php if (!$destinations): ?>
-        <p class="destinations-empty">No destinations have been published yet.</p>
-    <?php endif; ?>
+$month         = $filters['month'];
+$visibleSlugs  = array_column($destinations, 'slug');
+$hasFilters    = $filters['q'] !== '' || $filters['interest'] !== '' || $month !== null;
+?>
+<main>
+    <header class="page-header container">
+        <p class="breadcrumb"><a href="start.php">Home</a> / Destinations</p>
+        <h1>Destinations</h1>
+        <p class="lead">Cities, coasts and hill country — filter by what you love and when you travel.</p>
+    </header>
+
+    <div class="container explore">
+        <aside class="explore__side">
+            <div class="map-card">
+                <h2 class="map-card__title">On the map</h2>
+                <div class="island-map">
+                    <img src="assets/img/sri-lanka-map.svg" alt="" width="235" height="405">
+                    <?php foreach ($allDestinations as $destination): ?>
+                        <?php $pin = map_pin_position($destination); if (!$pin) { continue; } ?>
+                        <a class="map-pin<?= $pin['left'] > 55 ? ' map-pin--label-left' : '' ?><?= in_array($destination['slug'], $visibleSlugs, true) ? '' : ' is-dimmed' ?>"
+                           href="destination.php?slug=<?= e(rawurlencode($destination['slug'])) ?>"
+                           style="left: <?= $pin['left'] ?>%; top: <?= $pin['top'] ?>%">
+                            <span class="map-pin__dot" aria-hidden="true"></span>
+                            <span class="map-pin__label"><?= e($destination['name']) ?></span>
+                        </a>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+
+            <form class="filter-card card" action="destination.php" method="GET" data-auto-submit>
+                <div class="filter-card__head">
+                    <h2>Filters</h2>
+                    <?php if ($hasFilters): ?>
+                        <a href="destination.php">Reset</a>
+                    <?php endif; ?>
+                </div>
+
+                <div class="field">
+                    <label for="q">Search</label>
+                    <input type="search" id="q" name="q" value="<?= e($filters['q']) ?>" placeholder="City, beach, park…">
+                </div>
+
+                <fieldset class="field">
+                    <legend>Interest</legend>
+                    <div class="pill-group">
+                        <?php foreach (array_merge([''], $interests) as $interest): ?>
+                            <label class="pill pill-radio<?= $filters['interest'] === $interest ? ' is-active' : '' ?>">
+                                <input type="radio" name="interest" value="<?= e($interest) ?>"<?= $filters['interest'] === $interest ? ' checked' : '' ?>>
+                                <?= $interest === '' ? 'All' : e($interest) ?>
+                            </label>
+                        <?php endforeach; ?>
+                    </div>
+                </fieldset>
+
+                <div class="field">
+                    <label for="month">Travel month</label>
+                    <select id="month" name="month">
+                        <option value="">Any month</option>
+                        <?php foreach (MONTH_NAMES as $number => $name): ?>
+                            <option value="<?= $number ?>"<?= $month === $number ? ' selected' : '' ?>><?= e($name) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn--primary btn--block" data-submit-button>Apply filters</button>
+            </form>
+        </aside>
+
+        <section class="explore__results" aria-labelledby="results-count">
+            <p class="results-count" id="results-count" role="status">
+                <strong><?= count($destinations) ?></strong> <?= count($destinations) === 1 ? 'destination' : 'destinations' ?>
+                <?php if ($month !== null): ?> · best matches for <?= e(MONTH_NAMES[$month]) ?> first<?php endif; ?>
+            </p>
+
+            <?php if ($destinations): ?>
+                <div class="dest-grid">
+                    <?php
+                    $headingLevel = 2;
+                    $showTags = true;
+                    foreach ($destinations as $destination) {
+                        require __DIR__ . '/partials/destination-card.php';
+                    }
+                    ?>
+                </div>
+            <?php else: ?>
+                <div class="empty-state">
+                    <p>No destinations match those filters.</p>
+                    <p><a href="destination.php">Show all destinations</a></p>
+                </div>
+            <?php endif; ?>
+        </section>
+    </div>
 </main>
 <?php require __DIR__ . '/../includes/layout/footer.php'; ?>

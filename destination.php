@@ -1,24 +1,51 @@
 <?php
 /*
  * Destinations
- *   destination.php             -> list of all destinations (members only, as before)
- *   destination.php?slug=kandy  -> one destination's page (public)
+ *   destination.php                              -> all destinations (filters: ?q=&interest=&month=)
+ *   destination.php?slug=kandy                   -> one destination's page
  */
 
 require_once __DIR__ . '/includes/security.php';
 require_once __DIR__ . '/db_connect.php';
 require_once __DIR__ . '/includes/destinations.php';
 
-$slug = $_GET['slug'] ?? null;
+$slug  = is_string($_GET['slug'] ?? null) ? trim($_GET['slug']) : '';
+$month = parse_month($_GET['month'] ?? null);
 
-if ($slug === null) {
-    require_login();
-    $destinations = get_published_destinations($conn);
+if ($slug === '') {
+    $allDestinations = get_published_destinations($conn);
+    $interests       = all_interests($allDestinations);
+
+    $filters = [
+        'q'        => is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '',
+        'interest' => in_array($_GET['interest'] ?? '', $interests, true) ? $_GET['interest'] : '',
+        'month'    => $month,
+    ];
+
+    $matches = function (array $d) use ($filters): bool {
+        if ($filters['interest'] !== '' && !in_array($filters['interest'], destination_tags($d), true)) {
+            return false;
+        }
+        if ($filters['q'] !== '') {
+            $haystack = mb_strtolower($d['name'] . ' ' . $d['province'] . ' ' . $d['card_summary'] . ' ' . $d['card_highlights'] . ' ' . $d['tags']);
+            if (!str_contains($haystack, mb_strtolower($filters['q']))) {
+                return false;
+            }
+        }
+        return true;
+    };
+
+    $destinations = array_values(array_filter($allDestinations, $matches));
+    if ($month !== null) {
+        usort($destinations, fn ($a, $b) =>
+            (int) in_array($month, destination_months($b), true) <=> (int) in_array($month, destination_months($a), true));
+    }
+
     require __DIR__ . '/templates/destination-list.php';
     exit;
 }
 
-$destination = is_string($slug) ? find_destination_by_slug($conn, $slug) : null;
+$destination = find_destination_by_slug($conn, $slug);
 
 if (!$destination) {
     http_response_code(404);
@@ -26,8 +53,9 @@ if (!$destination) {
     require __DIR__ . '/includes/layout/header.php';
     ?>
     <main class="narrow-page">
-        <div class="notice notice--error">Sorry, we couldn't find that destination.</div>
-        <p style="text-align: center"><a class="text-link" href="destination.php">See all destinations</a></p>
+        <h1>We couldn’t find that destination</h1>
+        <p class="lead">It may have been renamed or removed.</p>
+        <div class="actions"><a class="btn btn--primary" href="destination.php">See all destinations</a></div>
     </main>
     <?php
     require __DIR__ . '/includes/layout/footer.php';

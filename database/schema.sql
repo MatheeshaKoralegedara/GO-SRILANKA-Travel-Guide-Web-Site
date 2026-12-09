@@ -28,7 +28,10 @@ CREATE TABLE IF NOT EXISTS bookings (
   children          TINYINT UNSIGNED NOT NULL DEFAULT 0,
   travel_date       DATE         NOT NULL,
   duration          SMALLINT UNSIGNED NOT NULL,
+  accommodation     VARCHAR(20)  NULL,                   -- budget | comfort | luxury
+  extras            VARCHAR(255) NULL,                   -- comma-separated extra keys
   special_requests  TEXT         NULL,
+  status            ENUM('pending','confirmed','cancelled') NOT NULL DEFAULT 'pending',
   created_at        TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_bookings_user (user_id),
   CONSTRAINT fk_bookings_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
@@ -41,15 +44,19 @@ CREATE TABLE IF NOT EXISTS destinations (
   name              VARCHAR(80)  NOT NULL UNIQUE,        -- "Kandy" (also the value stored on bookings)
   title             VARCHAR(120) NOT NULL,               -- page heading: "Kandy City"
   province          VARCHAR(80)  NOT NULL,
-  tagline           VARCHAR(255) NOT NULL,               -- line under the heading
+  tags              VARCHAR(255) NOT NULL DEFAULT '',    -- comma-separated interests: "Heritage,Hill country"
+  tagline          VARCHAR(255) NOT NULL,               -- line under the heading
   image             VARCHAR(120) NOT NULL,               -- file in assets/img/ (card + hero)
   card_summary      VARCHAR(255) NOT NULL,               -- text on the Destinations card
   card_highlights   TEXT         NOT NULL,               -- one highlight per line
   best_time         VARCHAR(80)  NOT NULL,
-  nearby            VARCHAR(255) NULL,
+  best_months       VARCHAR(40)  NOT NULL DEFAULT '',    -- comma-separated month numbers: "1,2,3"
+  nearby           VARCHAR(255) NULL,
   about             TEXT         NOT NULL,               -- paragraphs separated by a blank line
   about_highlights  TEXT         NULL,                   -- one bullet per line
   map_query         VARCHAR(120) NOT NULL,               -- search text for the embedded map
+  latitude          DECIMAL(8,5) NULL,                   -- map pin position
+  longitude         DECIMAL(8,5) NULL,
   tour_name         VARCHAR(120) NOT NULL,               -- label in the booking form
   sort_order        SMALLINT     NOT NULL DEFAULT 0,
   is_published      TINYINT(1)   NOT NULL DEFAULT 1,

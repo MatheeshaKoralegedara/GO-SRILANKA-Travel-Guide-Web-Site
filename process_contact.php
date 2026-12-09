@@ -34,18 +34,22 @@ require __DIR__ . '/includes/layout/header.php';
 ?>
 <main class="narrow-page">
     <?php if ($errors): ?>
+        <h1>Message not sent</h1>
         <div class="notice notice--error" role="alert">
-            Your message was not sent:
             <ul>
                 <?php foreach ($errors as $error): ?>
                     <li><?= e($error) ?></li>
                 <?php endforeach; ?>
             </ul>
         </div>
-        <p style="text-align: center"><a class="text-link" href="contact.php">← Back to the contact form</a></p>
+        <div class="actions"><a class="btn btn--primary" href="contact.php">Back to the contact form</a></div>
     <?php else: ?>
-        <div class="notice notice--success" role="status">Message sent successfully! We'll get back to you soon.</div>
-        <p style="text-align: center"><a class="text-link" href="start.php">Back to Home</a></p>
+        <h1>Message sent</h1>
+        <div class="notice notice--success" role="status">Thanks, <?= e($fullName) ?>. We’ll reply to <?= e($email) ?> soon.</div>
+        <div class="actions">
+            <a class="btn btn--primary" href="destination.php">Explore destinations</a>
+            <a class="btn btn--outline" href="start.php">Back to home</a>
+        </div>
     <?php endif; ?>
 </main>
 <?php require __DIR__ . '/includes/layout/footer.php'; ?>

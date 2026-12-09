@@ -56,16 +56,60 @@ function require_valid_post(): void
     }
 }
 
+/** Start a signed-in session for a user row (id, username, email). */
+function log_user_in(array $user): void
+{
+    // New session id at login, so an id set before login cannot be reused (session fixation).
+    session_regenerate_id(true);
+    unset($_SESSION['csrf_token']);
+
+    $_SESSION['user_id']  = (int) $user['id'];
+    $_SESSION['username'] = $user['username'];
+    $_SESSION['email']    = $user['email'];
+}
+
 function is_logged_in(): bool
 {
     return isset($_SESSION['user_id']);
 }
 
-/** Send guests to the login popup on the home page. */
-function require_login(): void
+/**
+ * Only allow returning to one of this site's own pages after login, e.g. "booknow.php?destination=Kandy".
+ * Anything else (other sites, "//evil.com", paths with folders) falls back to $default.
+ */
+function safe_return_path(?string $path, string $default = 'destination.php'): string
+{
+    if (is_string($path) && preg_match('/^[A-Za-z0-9_-]+\.php(\?[^\s#]*)?$/', $path)
+        && !in_array(strtok($path, '?'), ['login.php', 'logout.php', 'process_login.php', 'register.php'], true)) {
+        return $path;
+    }
+    return $default;
+}
+
+/** The page being viewed now (file + query string), for coming back after login. */
+function current_page(): string
+{
+    $page = basename($_SERVER['SCRIPT_NAME'] ?? 'start.php');
+    $query = $_SERVER['QUERY_STRING'] ?? '';
+    return $page . ($query !== '' ? '?' . $query : '');
+}
+
+/** Link to the sign-in page that returns to $next (default: the current page) afterwards. */
+function login_url(?string $next = null, string $tab = 'login'): string
+{
+    $next = safe_return_path($next ?? current_page(), 'start.php');
+    $query = ['next' => $next];
+    if ($tab === 'register') {
+        $query['tab'] = 'register';
+    }
+    return 'login.php?' . http_build_query($query);
+}
+
+/** Send guests to the sign-in page; they come back to this page after logging in. */
+function require_login(?string $next = null): void
 {
     if (!is_logged_in()) {
-        header('Location: start.php?login_required=true');
+        header('Location: ' . login_url($next));
         exit;
     }
 }

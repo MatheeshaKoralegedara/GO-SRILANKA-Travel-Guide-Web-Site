@@ -2,6 +2,7 @@
 require_once __DIR__ . '/includes/security.php';
 require_login();
 require_once __DIR__ . '/db_connect.php';
+require_once __DIR__ . '/includes/booking_options.php';
 
 // Show one booking, and only if it belongs to the logged-in user.
 $bookingId = filter_var($_GET['id'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
@@ -20,31 +21,63 @@ if (!$booking) {
     http_response_code(404);
 }
 
-$page = ['title' => 'Booking Details', 'active' => 'book'];
+$page = ['title' => $booking ? 'Your booking' : 'Booking not found', 'css' => ['confirmation'], 'active' => 'book'];
 require __DIR__ . '/includes/layout/header.php';
+
+if ($booking) {
+    $reference = 'GSL-' . str_pad((string) $booking['id'], 5, '0', STR_PAD_LEFT);
+    $status    = $booking['status'] ?? 'pending';
+    $extras    = extras_labels($booking['extras'] ?? null);
+    $travellers = $booking['adults'] . ' ' . ((int) $booking['adults'] === 1 ? 'adult' : 'adults')
+        . ((int) $booking['children'] > 0 ? ', ' . $booking['children'] . ' ' . ((int) $booking['children'] === 1 ? 'child' : 'children') : '');
+}
 ?>
 <main class="narrow-page">
-    <?php if ($booking): ?>
-        <?php if (isset($_GET['submitted'])): ?>
-            <div class="notice notice--success" role="status">Booking request submitted successfully!</div>
-        <?php endif; ?>
-        <div class="card">
-            <h2>Your Booking Details</h2>
-            <p><strong>Booking reference:</strong> GSL-<?= e(str_pad((string) $booking['id'], 5, '0', STR_PAD_LEFT)) ?></p>
-            <p><strong>Full Name:</strong> <?= e($booking['full_name']) ?></p>
-            <p><strong>Email:</strong> <?= e($booking['email']) ?></p>
-            <p><strong>Phone:</strong> <?= e($booking['phone'] ?? '—') ?></p>
-            <p><strong>Destination:</strong> <?= e($booking['destination']) ?></p>
-            <p><strong>Adults:</strong> <?= e($booking['adults']) ?></p>
-            <p><strong>Children:</strong> <?= e($booking['children']) ?></p>
-            <p><strong>Travel Date:</strong> <?= e($booking['travel_date']) ?></p>
-            <p><strong>Duration:</strong> <?= e($booking['duration']) ?> days</p>
-            <p><strong>Special Requests:</strong> <?= nl2br(e($booking['special_requests'] ?? '')) ?></p>
-            <a class="text-link" href="start.php">← Back to Home</a>
-        </div>
+    <?php if (!$booking): ?>
+        <h1>Booking not found</h1>
+        <p class="lead">We couldn’t find that booking in your account.</p>
+        <div class="actions"><a class="btn btn--primary" href="booknow.php">Book a trip</a></div>
     <?php else: ?>
-        <div class="notice notice--error">Booking not found.</div>
-        <p style="text-align: center"><a class="text-link" href="booknow.php">Make a booking</a></p>
+        <?php if (isset($_GET['submitted'])): ?>
+            <section class="confirmation" role="status">
+                <span class="confirmation__icon" aria-hidden="true">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                </span>
+                <h1>Request sent</h1>
+                <p>Your reference is <strong><?= e($reference) ?></strong>. Our team will confirm availability and price by email to <?= e($booking['email']) ?>.</p>
+            </section>
+        <?php else: ?>
+            <h1 class="booking-title">Booking <?= e($reference) ?></h1>
+        <?php endif; ?>
+
+        <section class="card booking-details" aria-labelledby="details-title">
+            <div class="booking-details__head">
+                <h2 id="details-title">Trip details</h2>
+                <span class="status status--<?= e($status) ?>"><?= e(BOOKING_STATUS_LABELS[$status] ?? $status) ?></span>
+            </div>
+            <dl class="detail-list">
+                <dt>Reference</dt><dd><?= e($reference) ?></dd>
+                <dt>Destination</dt><dd><?= e($booking['destination'] === 'custom' ? 'Custom tour' : $booking['destination']) ?></dd>
+                <dt>Start date</dt><dd><?= e(date('j F Y', strtotime($booking['travel_date']))) ?></dd>
+                <dt>Length</dt><dd><?= e($booking['duration']) ?> days</dd>
+                <dt>Travellers</dt><dd><?= e($travellers) ?></dd>
+                <?php if (!empty($booking['accommodation'])): ?>
+                    <dt>Stay</dt><dd><?= e(ACCOMMODATION_OPTIONS[$booking['accommodation']][0] ?? $booking['accommodation']) ?></dd>
+                <?php endif; ?>
+                <dt>Extras</dt><dd><?= e($extras ? implode(', ', $extras) : 'None') ?></dd>
+                <dt>Lead traveller</dt><dd><?= e($booking['full_name']) ?></dd>
+                <dt>Email</dt><dd><?= e($booking['email']) ?></dd>
+                <dt>Phone</dt><dd><?= e($booking['phone'] ?? '—') ?></dd>
+                <?php if (trim((string) $booking['special_requests']) !== ''): ?>
+                    <dt>Special requests</dt><dd><?= nl2br(e($booking['special_requests'])) ?></dd>
+                <?php endif; ?>
+            </dl>
+        </section>
+
+        <div class="actions">
+            <a class="btn btn--primary" href="destination.php">Explore more destinations</a>
+            <a class="btn btn--outline" href="start.php">Back to home</a>
+        </div>
     <?php endif; ?>
 </main>
 <?php require __DIR__ . '/includes/layout/footer.php'; ?>
