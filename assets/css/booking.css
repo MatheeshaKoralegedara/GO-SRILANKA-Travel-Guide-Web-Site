@@ -199,7 +199,7 @@ fieldset.field {
     width: 70px;
     min-height: 44px;
     padding: 8px;
-    border: 1px solid var(--line-strong);
+    border: 1px solid var(--field-border);
     border-radius: var(--radius-sm);
     text-align: center;
     font-size: 17px;

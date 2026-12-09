@@ -4,12 +4,8 @@
  * Usage: require_once __DIR__ . '/db_connect.php';  // gives you $conn (mysqli)
  */
 
-$configFile = __DIR__ . '/config.php';
-if (!is_file($configFile)) {
-    http_response_code(500);
-    exit('Missing config.php - copy config.example.php to config.php and set your database details.');
-}
-$config = require $configFile;
+require_once __DIR__ . '/includes/config.php';
+$config = app_config();
 
 date_default_timezone_set($config['timezone'] ?? 'Asia/Colombo');
 

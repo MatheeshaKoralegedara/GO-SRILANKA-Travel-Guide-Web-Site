@@ -28,6 +28,12 @@ if ($booking && booking_can_be_cancelled($booking)) {
     $stmt->execute();
     $stmt->close();
     $_SESSION['trips_flash'] = ['success', 'Booking ' . booking_reference($booking) . ' is cancelled.'];
+
+    // Confirmation to the traveller and a note to staff.
+    require_once __DIR__ . '/includes/emails.php';
+    $booking = fetch_booking($conn, $bookingId);
+    send_mail($booking['email'], booking_status_email($booking));
+    send_mail(mail_config()['staff_email'], staff_booking_cancelled_email($booking), $booking['email']);
 } else {
     $_SESSION['trips_flash'] = ['error', 'That booking can’t be cancelled online. Please contact us and we’ll help.'];
 }

@@ -1,0 +1,9 @@
+# Block web access to Composer's files and libraries (they are only loaded by the site's PHP).
+RedirectMatch 404 /vendor/
+<FilesMatch "^composer\.(json|lock)$">
+    Require all denied
+</FilesMatch>
+
+# Friendly "page not found" page. The path starts at the web root: change it if your
+# project folder in htdocs has a different name.
+ErrorDocument 404 /GO-SRILANKA-Travel-Guide-Web-Site/404.php

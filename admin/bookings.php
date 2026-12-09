@@ -10,12 +10,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id        = filter_var($_POST['id'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     $newStatus = $_POST['new_status'] ?? '';
 
-    if ($id !== false && array_key_exists($newStatus, BOOKING_STATUS_LABELS)) {
+    $booking = $id !== false ? fetch_booking($conn, $id) : null;
+
+    if ($booking && array_key_exists($newStatus, BOOKING_STATUS_LABELS)) {
         $stmt = $conn->prepare('UPDATE bookings SET status = ? WHERE id = ?');
         $stmt->bind_param('si', $newStatus, $id);
         $stmt->execute();
         $stmt->close();
-        admin_flash(booking_reference(['id' => $id]) . ' is now “' . BOOKING_STATUS_LABELS[$newStatus] . '”.');
+
+        $message = booking_reference($booking) . ' is now “' . BOOKING_STATUS_LABELS[$newStatus] . '”.';
+
+        // Tell the traveller when their trip is confirmed or cancelled (not for "back to pending").
+        if ($newStatus !== $booking['status'] && in_array($newStatus, ['confirmed', 'cancelled'], true)) {
+            require_once __DIR__ . '/../includes/emails.php';
+            $booking['status'] = $newStatus;
+            $message .= send_mail($booking['email'], booking_status_email($booking))
+                ? ' An email was sent to ' . $booking['email'] . '.'
+                : ' The email to the traveller could not be sent (see the PHP error log).';
+        }
+        admin_flash($message);
     } else {
         admin_flash('That change could not be saved.', 'error');
     }

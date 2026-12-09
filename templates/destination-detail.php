@@ -4,11 +4,40 @@
  * @var int|null $month       month from the search, highlighted in the season bar
  */
 
+$detailPath = 'destination.php?slug=' . rawurlencode($destination['slug']);
 $page = [
     'title'       => $destination['title'],
-    'description' => $destination['tagline'],
+    'description' => $destination['card_summary'],
     'css'         => ['destination-detail'],
     'active'      => 'destinations',
+    'canonical'   => $detailPath,
+    'image'       => 'assets/img/' . $destination['image'],
+    'jsonLd'      => [
+        array_filter([
+            '@context'    => 'https://schema.org',
+            '@type'       => 'TouristDestination',
+            'name'        => $destination['name'],
+            'description' => $destination['tagline'],
+            'url'         => site_url($detailPath),
+            'image'       => site_url('assets/img/' . $destination['image']),
+            'address'     => ['@type' => 'PostalAddress', 'addressRegion' => $destination['province'], 'addressCountry' => 'LK'],
+            'geo'         => $destination['latitude'] === null ? null : [
+                '@type'     => 'GeoCoordinates',
+                'latitude'  => (float) $destination['latitude'],
+                'longitude' => (float) $destination['longitude'],
+            ],
+            'touristType' => destination_tags($destination) ?: null,
+        ], fn ($value) => $value !== null),
+        [
+            '@context'        => 'https://schema.org',
+            '@type'           => 'BreadcrumbList',
+            'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => site_url('start.php')],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => 'Destinations', 'item' => site_url('destination.php')],
+                ['@type' => 'ListItem', 'position' => 3, 'name' => $destination['name'], 'item' => site_url($detailPath)],
+            ],
+        ],
+    ],
 ];
 require __DIR__ . '/../includes/layout/header.php';
 
@@ -27,7 +56,7 @@ $reviewFlash   = $_SESSION['review_flash'] ?? null;
 unset($_SESSION['review_flash']);
 $reviewOld     = $reviewFlash['old'] ?? ['rating' => $myReview['rating'] ?? '', 'comment' => $myReview['comment'] ?? ''];
 ?>
-<main>
+<main id="main" tabindex="-1">
     <section class="container detail-top">
         <p class="breadcrumb"><a href="start.php">Home</a> / <a href="destination.php">Destinations</a> / <?= e($name) ?></p>
 

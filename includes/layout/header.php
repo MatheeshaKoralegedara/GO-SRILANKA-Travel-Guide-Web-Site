@@ -11,6 +11,13 @@
  *       'navOverlay' => false,                 // true = transparent header over a hero image
  *       'bodyClass'  => 'page-contact',
  *       'cdn'        => ['css' => [[url, integrity]], 'js' => [[url, integrity]]],   // third-party files
+ *
+ *       // Search engines and link previews (Facebook, WhatsApp, X ...):
+ *       'description' => 'One or two sentences about the page.',
+ *       'canonical'   => 'destination.php?slug=kandy',   // the page's main address (default: this file, no query)
+ *       'image'       => 'assets/img/kandy.webp',        // preview picture
+ *       'noindex'     => true,                           // keep private/utility pages out of search results
+ *       'jsonLd'      => [[...schema.org data...]],      // structured data
  *   ];
  *   require __DIR__ . '/includes/layout/header.php';
  */
@@ -26,18 +33,47 @@ $page = ($page ?? []) + [
     'navOverlay'  => false,
     'bodyClass'   => '',
     'cdn'         => [],
+    'canonical'   => basename($_SERVER['SCRIPT_NAME'] ?? 'start.php'),
+    'image'       => 'assets/img/ella.webp',
+    'noindex'     => false,
+    'jsonLd'      => [],
+    'baseHref'    => false,   // true = resolve relative links from the site root (404.php)
 ];
 $page['cdn'] += ['css' => [], 'js' => []];
 
-$fullTitle = $page['title'] === '' ? 'GO SRILANKA' : $page['title'] . ' - GO SRILANKA';
+$fullTitle    = $page['title'] === '' ? 'GO SRILANKA' : $page['title'] . ' - GO SRILANKA';
+$canonicalUrl = site_url($page['canonical']);
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <?php if ($page['baseHref']): ?>
+        <base href="<?= e(site_url()) ?>">
+    <?php endif; ?>
     <title><?= e($fullTitle) ?></title>
     <meta name="description" content="<?= e($page['description']) ?>">
+    <?php if ($page['noindex']): ?>
+        <meta name="robots" content="noindex, nofollow">
+    <?php else: ?>
+        <link rel="canonical" href="<?= e($canonicalUrl) ?>">
+    <?php endif; ?>
+    <meta name="theme-color" content="#0e4a3f">
+    <link rel="icon" href="<?= e(asset('assets/img/favicon.svg')) ?>" type="image/svg+xml">
+
+    <!-- Link previews (Open Graph / X) -->
+    <meta property="og:site_name" content="GO SRILANKA">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="<?= e($page['title'] === '' ? 'GO SRILANKA – Sri Lanka travel guide' : $page['title']) ?>">
+    <meta property="og:description" content="<?= e($page['description']) ?>">
+    <meta property="og:url" content="<?= e($canonicalUrl) ?>">
+    <meta property="og:image" content="<?= e(site_url($page['image'])) ?>">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <?php foreach ($page['jsonLd'] as $data): ?>
+        <script type="application/ld+json"><?= json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
+    <?php endforeach; ?>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -54,4 +90,5 @@ $fullTitle = $page['title'] === '' ? 'GO SRILANKA' : $page['title'] . ' - GO SRI
     <?php endforeach; ?>
 </head>
 <body class="<?= e($page['bodyClass']) ?>">
+<a class="skip-link" href="<?= $page['baseHref'] ? e(strtok($_SERVER['REQUEST_URI'] ?? '', '#')) : '' ?>#main">Skip to main content</a>
 <?php require __DIR__ . '/nav.php'; ?>

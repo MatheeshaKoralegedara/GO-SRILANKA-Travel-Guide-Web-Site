@@ -24,7 +24,7 @@ if (!$booking) {
 $flash = $_SESSION['trips_flash'] ?? null;   // after "Cancel request"
 unset($_SESSION['trips_flash']);
 
-$page = ['title' => $booking ? 'Your booking' : 'Booking not found', 'css' => ['confirmation'], 'active' => 'trips'];
+$page = ['title' => $booking ? 'Your booking' : 'Booking not found', 'css' => ['confirmation'], 'active' => 'trips', 'noindex' => true];
 require __DIR__ . '/includes/layout/header.php';
 
 if ($booking) {
@@ -34,7 +34,7 @@ if ($booking) {
     $travellers = travellers_text($booking);
 }
 ?>
-<main class="narrow-page">
+<main id="main" tabindex="-1" class="narrow-page">
     <?php if (!$booking): ?>
         <h1>Booking not found</h1>
         <p class="lead">We couldn’t find that booking in your account.</p>

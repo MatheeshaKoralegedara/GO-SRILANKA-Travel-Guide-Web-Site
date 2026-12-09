@@ -37,6 +37,17 @@ const BOOKING_STATUS_LABELS = [
     'cancelled' => 'Cancelled',
 ];
 
+/** One booking by id (any user), or null. */
+function fetch_booking(mysqli $conn, int $id): ?array
+{
+    $stmt = $conn->prepare('SELECT * FROM bookings WHERE id = ? LIMIT 1');
+    $stmt->bind_param('i', $id);
+    $stmt->execute();
+    $booking = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+    return $booking ?: null;
+}
+
 /** "GSL-00012" */
 function booking_reference(array $booking): string
 {

@@ -4,6 +4,8 @@
  *     require_once __DIR__ . '/includes/security.php';
  */
 
+require_once __DIR__ . '/config.php';
+
 if (session_status() === PHP_SESSION_NONE) {
     session_set_cookie_params([
         'httponly' => true,                       // JavaScript cannot read the session cookie
@@ -17,6 +19,12 @@ if (session_status() === PHP_SESSION_NONE) {
 function e($value): string
 {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+}
+
+/** Text that must stay on one line (names, subjects): line breaks and other control characters become spaces. */
+function single_line($value): string
+{
+    return trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', (string) $value) ?? '');
 }
 
 /** URL of a local asset with a version number, so browsers reload it after it changes. */

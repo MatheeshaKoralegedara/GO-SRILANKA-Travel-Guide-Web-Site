@@ -8,6 +8,7 @@
 
 $page = [
     'title'  => 'Destinations',
+    'description' => 'Sri Lanka destinations on a map, with the best months to visit each one: Colombo, Kandy, Ella, Trincomalee, Hambantota and Kurunegala.',
     'css'    => ['cards', 'destinations'],
     'js'     => ['destinations'],
     'active' => 'destinations',
@@ -23,7 +24,7 @@ $month         = $filters['month'];
 $visibleSlugs  = array_column($destinations, 'slug');
 $hasFilters    = $filters['q'] !== '' || $filters['interest'] !== '' || $month !== null;
 ?>
-<main>
+<main id="main" tabindex="-1">
     <header class="page-header container">
         <p class="breadcrumb"><a href="start.php">Home</a> / Destinations</p>
         <h1>Destinations</h1>

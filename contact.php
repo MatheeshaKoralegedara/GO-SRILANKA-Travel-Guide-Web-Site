@@ -9,7 +9,7 @@ $page = [
 ];
 require __DIR__ . '/includes/layout/header.php';
 ?>
-<main>
+<main id="main" tabindex="-1">
     <header class="page-header container">
         <p class="breadcrumb"><a href="start.php">Home</a> / Contact</p>
         <h1>Contact us</h1>

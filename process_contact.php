@@ -3,9 +3,9 @@ require_once __DIR__ . '/includes/security.php';
 require_valid_post();
 require_once __DIR__ . '/db_connect.php';
 
-$fullName = trim((string) ($_POST['contactFullName'] ?? ''));
+$fullName = single_line($_POST['contactFullName'] ?? '');
 $email    = trim((string) ($_POST['contactEmail'] ?? ''));
-$subject  = trim((string) ($_POST['contactSubject'] ?? ''));
+$subject  = single_line($_POST['contactSubject'] ?? '');
 $message  = trim((string) ($_POST['contactMessage'] ?? ''));
 
 $errors = [];
@@ -27,12 +27,17 @@ if (!$errors) {
     $stmt->bind_param('ssss', $fullName, $email, $subject, $message);
     $stmt->execute();
     $stmt->close();
+
+    // Auto-reply to the visitor, and the message to staff (their reply goes to the visitor).
+    require_once __DIR__ . '/includes/emails.php';
+    send_mail($email, contact_auto_reply_email($fullName, $subject, $message));
+    send_mail(mail_config()['staff_email'], staff_contact_email($fullName, $email, $subject, $message), $email);
 }
 
-$page = ['title' => $errors ? 'Message not sent' : 'Message sent', 'active' => 'contact'];
+$page = ['title' => $errors ? 'Message not sent' : 'Message sent', 'active' => 'contact', 'noindex' => true];
 require __DIR__ . '/includes/layout/header.php';
 ?>
-<main class="narrow-page">
+<main id="main" tabindex="-1" class="narrow-page">
     <?php if ($errors): ?>
         <h1>Message not sent</h1>
         <div class="notice notice--error" role="alert">

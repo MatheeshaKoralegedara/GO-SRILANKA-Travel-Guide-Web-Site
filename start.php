@@ -29,10 +29,25 @@ $page = [
     'active'     => 'home',
     'navOverlay' => true,
     'bodyClass'  => 'page-home',
+    'description' => 'Plan a Sri Lanka trip by season: beaches, hill country, ancient cities and wildlife, with the best months for each place and easy trip requests.',
+    'jsonLd'     => [
+        [
+            '@context'    => 'https://schema.org',
+            '@type'       => 'TravelAgency',
+            'name'        => 'GO SRILANKA',
+            'url'         => site_url('start.php'),
+            'logo'        => site_url('assets/img/favicon.svg'),
+            'image'       => site_url('assets/img/ella.webp'),
+            'telephone'   => '+94 77 400 0022',
+            'email'       => 'info@gosrilanka.com',
+            'address'     => ['@type' => 'PostalAddress', 'addressLocality' => 'Kelaniya', 'addressCountry' => 'LK'],
+            'areaServed'  => 'Sri Lanka',
+        ],
+    ],
 ];
 require __DIR__ . '/includes/layout/header.php';
 ?>
-<main>
+<main id="main" tabindex="-1">
     <!-- HERO + SEARCH -->
     <section class="hero">
         <img class="hero__image" src="assets/img/ella.webp" alt="" width="1920" height="986" fetchpriority="high">

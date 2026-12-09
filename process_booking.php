@@ -9,7 +9,7 @@ $input = [
     'destination'     => (string) ($_POST['destination'] ?? ''),
     'travelDate'      => (string) ($_POST['travelDate'] ?? ''),
     'duration'        => (string) ($_POST['duration'] ?? ''),
-    'fullName'        => trim((string) ($_POST['fullName'] ?? '')),
+    'fullName'        => single_line($_POST['fullName'] ?? ''),
     'email'           => trim((string) ($_POST['email'] ?? '')),
     'phone'           => trim((string) ($_POST['phone'] ?? '')),
     'adults'          => (string) ($_POST['adults'] ?? ''),
@@ -103,6 +103,12 @@ $stmt->bind_param(
 $stmt->execute();
 $bookingId = $stmt->insert_id;
 $stmt->close();
+
+// Confirmation to the traveller, and a heads-up to staff (their reply goes to the traveller).
+require_once __DIR__ . '/includes/emails.php';
+$booking = fetch_booking($conn, $bookingId);
+send_mail($booking['email'], booking_received_email($booking));
+send_mail(mail_config()['staff_email'], staff_new_booking_email($booking), $booking['email']);
 
 header('Location: view.php?id=' . $bookingId . '&submitted=1');
 exit;

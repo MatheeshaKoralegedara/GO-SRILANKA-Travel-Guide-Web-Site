@@ -28,10 +28,11 @@ $page = [
     'title'     => $tab === 'register' ? 'Create an account' : 'Sign in',
     'css'       => ['auth'],
     'bodyClass' => 'page-auth',
+    'noindex'   => true,
 ];
 require __DIR__ . '/includes/layout/header.php';
 ?>
-<main class="auth">
+<main id="main" tabindex="-1" class="auth">
     <div class="auth__photo" aria-hidden="true">
         <img src="assets/img/ella.webp" alt="" width="1920" height="986">
         <p class="auth__photo-caption">Nine Arch Bridge, Ella</p>

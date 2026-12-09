@@ -1,0 +1,11 @@
+# Search engines: skip the staff area and form handlers. (Private pages such as
+# login.php and my-trips.php use a "noindex" tag instead, which crawlers must be able to read.)
+# When the site is online, add its full sitemap address, e.g.:
+#   Sitemap: https://www.example.com/sitemap.php
+
+User-agent: *
+Disallow: /admin/
+Disallow: /process_
+Disallow: /wishlist_toggle.php
+Disallow: /review_submit.php
+Disallow: /cancel_booking.php

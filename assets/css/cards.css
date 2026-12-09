@@ -14,7 +14,7 @@
     border-radius: 20px;
     background-color: var(--surface);
     box-shadow: var(--shadow-card);
-    transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .dest-card:hover,
@@ -23,8 +23,10 @@
     box-shadow: var(--shadow-raised);
 }
 
-.dest-card.is-off-season {
-    opacity: 0.72;
+/* Off-season: fade only the photo, so the text keeps full contrast */
+.dest-card.is-off-season .dest-card__media img {
+    opacity: 0.6;
+    filter: grayscale(0.5);
 }
 
 .dest-card[hidden] {

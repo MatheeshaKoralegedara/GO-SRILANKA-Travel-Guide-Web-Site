@@ -20,6 +20,7 @@
     --muted: #55635f;
     --line: #e4dfd4;
     --line-strong: #d6d0c3;
+    --field-border: #848b85;     /* input outlines and empty stars: 3:1 against white and sand (WCAG 1.4.11) */
     --surface: #fff;
     --danger-bg: #fbe9e7;
     --danger: #a12a1c;
@@ -122,6 +123,46 @@ textarea {
     overflow: hidden;
     clip: rect(0 0 0 0);
     white-space: nowrap;
+}
+
+/* The hidden attribute always hides, even on elements styled with display (e.g. .btn) */
+[hidden] {
+    display: none !important;
+}
+
+/* "Skip to main content": hidden until a keyboard user tabs to it */
+.skip-link {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 2000;
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    background-color: var(--ink);
+    color: #fff;
+    font-weight: 600;
+    transform: translateY(-160%);
+    transition: transform 0.15s ease;
+}
+
+.skip-link:focus {
+    transform: none;
+}
+
+main:focus {
+    outline: none;          /* main gets focus from the skip link; no ring around the whole page */
+}
+
+/* Respect "reduce motion" in the visitor's system settings */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }
 
 /* ---------- Text helpers ---------- */
@@ -343,7 +384,7 @@ textarea {
     width: 100%;
     min-height: 48px;
     padding: 12px 14px;
-    border: 1px solid var(--line-strong);
+    border: 1px solid var(--field-border);
     border-radius: var(--radius-sm);
     background-color: var(--surface);
     font-size: 15px;
@@ -576,7 +617,7 @@ textarea {
 }
 
 .stars__star {
-    color: var(--line-strong);
+    color: var(--field-border);
 }
 
 .stars__star.is-on {
@@ -746,7 +787,8 @@ textarea {
 
 /* ---------- Page header (inner pages) ---------- */
 .page-header {
-    padding: 44px 0 24px;
+    padding-top: 44px;          /* top/bottom only: keep the .container side padding */
+    padding-bottom: 24px;
 }
 
 .breadcrumb {

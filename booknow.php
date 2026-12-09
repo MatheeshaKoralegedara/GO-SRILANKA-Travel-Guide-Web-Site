@@ -56,13 +56,14 @@ $selectedImage = $destinationImages[$old['destination']] ?? null;
 
 $page = [
     'title'  => 'Book your trip',
+    'noindex' => true,
     'css'    => ['booking'],
     'js'     => ['booking'],
     'active' => 'book',
 ];
 require __DIR__ . '/includes/layout/header.php';
 ?>
-<main class="container booking-page">
+<main id="main" tabindex="-1" class="container booking-page">
     <header class="page-header">
         <p class="breadcrumb"><a href="start.php">Home</a> / Book a trip</p>
         <h1>Book your trip</h1>

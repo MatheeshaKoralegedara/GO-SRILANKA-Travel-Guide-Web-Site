@@ -53,10 +53,10 @@ $destination = find_destination_by_slug($conn, $slug);
 
 if (!$destination) {
     http_response_code(404);
-    $page = ['title' => 'Destination not found', 'active' => 'destinations'];
+    $page = ['title' => 'Destination not found', 'active' => 'destinations', 'noindex' => true];
     require __DIR__ . '/includes/layout/header.php';
     ?>
-    <main class="narrow-page">
+    <main id="main" tabindex="-1" class="narrow-page">
         <h1>We couldn’t find that destination</h1>
         <p class="lead">It may have been renamed or removed.</p>
         <div class="actions"><a class="btn btn--primary" href="destination.php">See all destinations</a></div>

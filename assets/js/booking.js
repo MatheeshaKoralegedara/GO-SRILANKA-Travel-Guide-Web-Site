@@ -106,8 +106,9 @@
 
         summary('travelDate').textContent = value('travelDate') || '—';
         summary('duration').textContent = value('duration') ? plural(Number(value('duration')), 'day', 'days') : '—';
+        const children = Number(value('children')) || 0;   // "2 adults, 1 child" / "2 adults" (same as the booking page)
         summary('travellers').textContent =
-            plural(Number(value('adults')) || 0, 'adult', 'adults') + ', ' + plural(Number(value('children')) || 0, 'child', 'children');
+            plural(Number(value('adults')) || 0, 'adult', 'adults') + (children > 0 ? ', ' + plural(children, 'child', 'children') : '');
 
         const stay = form.querySelector('input[name="accommodation"]:checked');
         summary('accommodation').textContent = stay ? stay.parentElement.querySelector('strong').textContent : '—';

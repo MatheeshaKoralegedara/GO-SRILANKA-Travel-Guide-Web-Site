@@ -43,7 +43,7 @@ $saved      = array_values(array_filter(get_published_destinations($conn), fn ($
 $flash = $_SESSION['trips_flash'] ?? null;
 unset($_SESSION['trips_flash']);
 
-$page = ['title' => 'My trips', 'css' => ['cards', 'trips'], 'active' => 'trips'];
+$page = ['title' => 'My trips', 'noindex' => true, 'css' => ['cards', 'trips'], 'active' => 'trips'];
 require __DIR__ . '/includes/layout/header.php';
 
 /** One booking as a row. */
@@ -82,7 +82,7 @@ $renderTrip = function (array $booking) use ($today, $reviewedSlugs): void {
     <?php
 };
 ?>
-<main>
+<main id="main" tabindex="-1">
     <header class="page-header container">
         <p class="breadcrumb"><a href="start.php">Home</a> / My trips</p>
         <h1>My trips</h1>

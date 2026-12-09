@@ -23,6 +23,7 @@ unset($_SESSION['admin_flash']);
     <link rel="stylesheet" href="../<?= e(asset('assets/css/admin.css')) ?>">
 </head>
 <body class="admin">
+<a class="skip-link" href="#main">Skip to main content</a>
 <div class="admin-shell">
     <aside class="admin-sidebar">
         <a href="index.php" class="admin-sidebar__brand">GO SRILANKA <span>Admin</span></a>
@@ -40,7 +41,7 @@ unset($_SESSION['admin_flash']);
         </div>
     </aside>
 
-    <main class="admin-main">
+    <main id="main" tabindex="-1" class="admin-main">
         <h1><?= e($page['title']) ?></h1>
         <?php if ($adminFlash): ?>
             <div class="notice notice--<?= $adminFlash[0] === 'success' ? 'success' : 'error' ?>" role="<?= $adminFlash[0] === 'success' ? 'status' : 'alert' ?>"><?= e($adminFlash[1]) ?></div>

@@ -410,7 +410,7 @@
 .star-input label {
     font-size: 32px;
     line-height: 1;
-    color: var(--line-strong);
+    color: var(--field-border);
     cursor: pointer;
     transition: color 0.1s ease, transform 0.1s ease;
 }
@@ -421,7 +421,7 @@
 
 /* While hovering, preview the hovered rating instead of the chosen one */
 .star-input__options:hover label {
-    color: var(--line-strong);
+    color: var(--field-border);
 }
 
 .star-input__options label:hover,
