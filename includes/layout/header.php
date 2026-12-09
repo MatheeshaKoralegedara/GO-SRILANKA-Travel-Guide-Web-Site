@@ -10,6 +10,7 @@
  *       'active'     => 'contact',             // highlights the nav link: home|destinations|book|contact
  *       'navOverlay' => false,                 // true = transparent header over a hero image
  *       'bodyClass'  => 'page-contact',
+ *       'cdn'        => ['css' => [[url, integrity]], 'js' => [[url, integrity]]],   // third-party files
  *   ];
  *   require __DIR__ . '/includes/layout/header.php';
  */
@@ -24,14 +25,9 @@ $page = ($page ?? []) + [
     'active'      => '',
     'navOverlay'  => false,
     'bodyClass'   => '',
+    'cdn'         => [],
 ];
-
-/** URL of a local asset with a version number, so browsers reload it after it changes. */
-function asset(string $path): string
-{
-    $file = __DIR__ . '/../../' . $path;
-    return $path . (is_file($file) ? '?v=' . filemtime($file) : '');
-}
+$page['cdn'] += ['css' => [], 'js' => []];
 
 $fullTitle = $page['title'] === '' ? 'GO SRILANKA' : $page['title'] . ' - GO SRILANKA';
 ?>
@@ -47,6 +43,10 @@ $fullTitle = $page['title'] === '' ? 'GO SRILANKA' : $page['title'] . ' - GO SRI
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <?php foreach ($page['cdn']['css'] as [$url, $integrity]): ?>
+        <link rel="stylesheet" href="<?= e($url) ?>" integrity="<?= e($integrity) ?>" crossorigin="anonymous">
+    <?php endforeach; ?>
 
     <link rel="stylesheet" href="<?= e(asset('assets/css/base.css')) ?>">
     <?php foreach ($page['css'] as $stylesheet): ?>

@@ -18,7 +18,7 @@ if ($usernameOrEmail === '' || $password === '') {
     login_failed('Please enter your username (or email) and password.', $usernameOrEmail, $next);
 }
 
-$stmt = $conn->prepare('SELECT id, username, email, password FROM users WHERE username = ? OR email = ? LIMIT 1');
+$stmt = $conn->prepare('SELECT id, username, email, password, role FROM users WHERE username = ? OR email = ? LIMIT 1');
 $stmt->bind_param('ss', $usernameOrEmail, $usernameOrEmail);
 $stmt->execute();
 $user = $stmt->get_result()->fetch_assoc();

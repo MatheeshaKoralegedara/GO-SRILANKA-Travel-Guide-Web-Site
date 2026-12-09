@@ -16,6 +16,16 @@ $name       = $destination['name'];
 $bestMonths = destination_months($destination);
 $mapUrl     = 'https://maps.google.com/maps?q=' . rawurlencode($destination['map_query']) . '&z=12&output=embed';
 $highlights = text_lines($destination['about_highlights']);
+
+// Reviews
+$reviews       = destination_reviews($conn, $destination['slug']);
+$ratingSummary = $ratings[$destination['slug']] ?? null;
+$userId        = is_logged_in() ? (int) $_SESSION['user_id'] : 0;
+$canReview     = $userId && user_can_review($conn, $userId, $name);
+$myReview      = current(array_filter($reviews, fn ($r) => (int) $r['user_id'] === $userId)) ?: null;
+$reviewFlash   = $_SESSION['review_flash'] ?? null;
+unset($_SESSION['review_flash']);
+$reviewOld     = $reviewFlash['old'] ?? ['rating' => $myReview['rating'] ?? '', 'comment' => $myReview['comment'] ?? ''];
 ?>
 <main>
     <section class="container detail-top">
@@ -27,6 +37,15 @@ $highlights = text_lines($destination['about_highlights']);
                 <p class="eyebrow detail-hero__eyebrow"><?= e($destination['province']) ?></p>
                 <h1><?= e($destination['title']) ?></h1>
                 <p><?= e($destination['tagline']) ?></p>
+                <div class="detail-hero__meta">
+                    <?php if ($ratingSummary): ?>
+                        <a class="detail-hero__rating" href="#reviews">
+                            <?= stars_html($ratingSummary['average']) ?>
+                            <?= e($ratingSummary['average']) ?> · <?= $ratingSummary['count'] ?> <?= $ratingSummary['count'] === 1 ? 'review' : 'reviews' ?>
+                        </a>
+                    <?php endif; ?>
+                    <?php require __DIR__ . '/partials/save-button.php'; ?>
+                </div>
             </div>
         </div>
 
@@ -118,6 +137,85 @@ $highlights = text_lines($destination['about_highlights']);
                 <?php endif; ?>
                 <iframe class="detail-map" src="<?= e($mapUrl) ?>" title="Map of <?= e($name) ?>"
                         loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+            </section>
+
+            <section id="reviews" class="reviews" aria-labelledby="reviews-title">
+                <div class="reviews__head">
+                    <h2 id="reviews-title">Traveller reviews</h2>
+                    <?php if ($ratingSummary): ?>
+                        <p class="reviews__summary">
+                            <?= stars_html($ratingSummary['average']) ?>
+                            <strong><?= e($ratingSummary['average']) ?></strong> out of 5 · <?= $ratingSummary['count'] ?> <?= $ratingSummary['count'] === 1 ? 'review' : 'reviews' ?>
+                        </p>
+                    <?php endif; ?>
+                </div>
+
+                <?php if ($reviewFlash && isset($reviewFlash['success'])): ?>
+                    <div class="notice notice--success" role="status"><?= e($reviewFlash['success']) ?></div>
+                <?php endif; ?>
+
+                <?php if ($canReview): ?>
+                    <form class="card review-form" action="review_submit.php" method="POST">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="slug" value="<?= e($destination['slug']) ?>">
+                        <h3><?= $myReview ? 'Update your review' : 'How was your trip?' ?></h3>
+
+                        <?php if ($reviewFlash && isset($reviewFlash['errors'])): ?>
+                            <div class="notice notice--error" role="alert">
+                                <ul>
+                                    <?php foreach ($reviewFlash['errors'] as $error): ?>
+                                        <li><?= e($error) ?></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </div>
+                        <?php endif; ?>
+
+                        <fieldset class="star-input">
+                            <legend class="field__label">Your rating</legend>
+                            <div class="star-input__options">
+                                <?php for ($star = 5; $star >= 1; $star--): ?>
+                                    <input type="radio" id="rating-<?= $star ?>" name="rating" value="<?= $star ?>"
+                                           <?= (int) $reviewOld['rating'] === $star ? 'checked' : '' ?> required>
+                                    <label for="rating-<?= $star ?>" title="<?= $star ?> <?= $star === 1 ? 'star' : 'stars' ?>">
+                                        <span aria-hidden="true">★</span><span class="visually-hidden"><?= $star ?> <?= $star === 1 ? 'star' : 'stars' ?></span>
+                                    </label>
+                                <?php endfor; ?>
+                            </div>
+                        </fieldset>
+
+                        <div class="field">
+                            <label for="review-comment">Your review</label>
+                            <textarea id="review-comment" name="comment" rows="4" required
+                                      minlength="<?= REVIEW_MIN_LENGTH ?>" maxlength="<?= REVIEW_MAX_LENGTH ?>"
+                                      placeholder="What did you enjoy? Any tips for other travellers?"><?= e($reviewOld['comment']) ?></textarea>
+                        </div>
+                        <button type="submit" class="btn btn--primary"><?= $myReview ? 'Update review' : 'Post review' ?></button>
+                    </form>
+                <?php elseif ($userId): ?>
+                    <p class="reviews__note">Reviews come from travellers with a confirmed trip to <?= e($name) ?>. You can add yours once your trip has started.</p>
+                <?php else: ?>
+                    <p class="reviews__note">Travelled here with us? <a href="<?= e(login_url()) ?>">Sign in</a> to write a review.</p>
+                <?php endif; ?>
+
+                <?php if ($reviews): ?>
+                    <ul class="review-list">
+                        <?php foreach ($reviews as $review): ?>
+                            <li class="review">
+                                <div class="review__head">
+                                    <span class="review__avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($review['username'], 0, 1))) ?></span>
+                                    <div>
+                                        <strong><?= e($review['username']) ?></strong>
+                                        <span class="review__date"><?= e(date('F Y', strtotime($review['created_at']))) ?></span>
+                                    </div>
+                                    <?= stars_html((float) $review['rating']) ?>
+                                </div>
+                                <p><?= nl2br(e($review['comment'])) ?></p>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php elseif (!$canReview): ?>
+                    <p class="muted">No reviews yet.</p>
+                <?php endif; ?>
             </section>
         </div>
 

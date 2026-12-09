@@ -19,6 +19,13 @@ function e($value): string
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 }
 
+/** URL of a local asset with a version number, so browsers reload it after it changes. */
+function asset(string $path): string
+{
+    $file = __DIR__ . '/../' . $path;
+    return $path . (is_file($file) ? '?v=' . filemtime($file) : '');
+}
+
 /** The current session's CSRF token (created on first use). */
 function csrf_token(): string
 {
@@ -56,7 +63,7 @@ function require_valid_post(): void
     }
 }
 
-/** Start a signed-in session for a user row (id, username, email). */
+/** Start a signed-in session for a user row (id, username, email, role). */
 function log_user_in(array $user): void
 {
     // New session id at login, so an id set before login cannot be reused (session fixation).
@@ -66,6 +73,7 @@ function log_user_in(array $user): void
     $_SESSION['user_id']  = (int) $user['id'];
     $_SESSION['username'] = $user['username'];
     $_SESSION['email']    = $user['email'];
+    $_SESSION['role']     = $user['role'] ?? 'user';
 }
 
 function is_logged_in(): bool
@@ -73,23 +81,52 @@ function is_logged_in(): bool
     return isset($_SESSION['user_id']);
 }
 
+/** True when the signed-in user was an admin at login. Only for showing links: require_admin() checks the database. */
+function is_admin(): bool
+{
+    return is_logged_in() && ($_SESSION['role'] ?? '') === 'admin';
+}
+
+/** Stop unless the signed-in user is an admin right now (checked in the database, so a removed admin is locked out at once). */
+function require_admin(mysqli $conn): void
+{
+    require_login();
+
+    $userId = (int) $_SESSION['user_id'];
+    $stmt = $conn->prepare('SELECT role FROM users WHERE id = ? LIMIT 1');
+    $stmt->bind_param('i', $userId);
+    $stmt->execute();
+    $role = $stmt->get_result()->fetch_column();
+    $stmt->close();
+
+    $_SESSION['role'] = $role ?: 'user';
+    if ($role !== 'admin') {
+        http_response_code(403);
+        exit('This page is only for GO SRILANKA staff.');
+    }
+}
+
 /**
- * Only allow returning to one of this site's own pages after login, e.g. "booknow.php?destination=Kandy".
- * Anything else (other sites, "//evil.com", paths with folders) falls back to $default.
+ * Only allow returning to one of this site's own pages after login, e.g. "booknow.php?destination=Kandy"
+ * or "admin/bookings.php". Anything else (other sites, "//evil.com", other folders) falls back to $default.
  */
 function safe_return_path(?string $path, string $default = 'destination.php'): string
 {
-    if (is_string($path) && preg_match('/^[A-Za-z0-9_-]+\.php(\?[^\s#]*)?$/', $path)
+    if (is_string($path) && preg_match('/^(admin\/)?[A-Za-z0-9_-]+\.php(\?[^\s#]*)?$/', $path)
         && !in_array(strtok($path, '?'), ['login.php', 'logout.php', 'process_login.php', 'register.php'], true)) {
         return $path;
     }
     return $default;
 }
 
-/** The page being viewed now (file + query string), for coming back after login. */
+/** The page being viewed now (path from the site root + query string), for coming back after login. */
 function current_page(): string
 {
-    $page = basename($_SERVER['SCRIPT_NAME'] ?? 'start.php');
+    $script = $_SERVER['SCRIPT_NAME'] ?? 'start.php';
+    $page   = basename($script);
+    if (basename(dirname($script)) === 'admin') {
+        $page = 'admin/' . $page;
+    }
     $query = $_SERVER['QUERY_STRING'] ?? '';
     return $page . ($query !== '' ? '?' . $query : '');
 }
@@ -105,11 +142,17 @@ function login_url(?string $next = null, string $tab = 'login'): string
     return 'login.php?' . http_build_query($query);
 }
 
+/** "../" on pages inside admin/, "" elsewhere: put it before links to the site's main pages. */
+function root_prefix(): string
+{
+    return basename(dirname($_SERVER['SCRIPT_NAME'] ?? '')) === 'admin' ? '../' : '';
+}
+
 /** Send guests to the sign-in page; they come back to this page after logging in. */
 function require_login(?string $next = null): void
 {
     if (!is_logged_in()) {
-        header('Location: ' . login_url($next));
+        header('Location: ' . root_prefix() . login_url($next));
         exit;
     }
 }

@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS users (
   username    VARCHAR(50)  NOT NULL UNIQUE,
   email       VARCHAR(255) NOT NULL UNIQUE,
   password    VARCHAR(255) NOT NULL,              -- password_hash() output
+  role        ENUM('user','admin') NOT NULL DEFAULT 'user',   -- admin = can open admin/
   created_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
@@ -92,6 +93,31 @@ CREATE TABLE IF NOT EXISTS destination_activities (         -- "Featured Activit
   image_alt       VARCHAR(160) NOT NULL,
   sort_order      SMALLINT     NOT NULL DEFAULT 0,
   CONSTRAINT fk_activities_destination FOREIGN KEY (destination_id) REFERENCES destinations(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- ---------- Wishlist and reviews ----------
+-- They point to a destination by its slug (not its id), so re-importing seed.sql,
+-- which deletes and re-creates the destinations, keeps them.
+CREATE TABLE IF NOT EXISTS wishlist (
+  user_id           INT UNSIGNED NOT NULL,
+  destination_slug  VARCHAR(60)  NOT NULL,
+  created_at        TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_id, destination_slug),
+  CONSTRAINT fk_wishlist_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS reviews (
+  id                INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id           INT UNSIGNED NOT NULL,
+  destination_slug  VARCHAR(60)  NOT NULL,
+  rating            TINYINT UNSIGNED NOT NULL,           -- 1 to 5
+  comment           TEXT         NOT NULL,
+  created_at        TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at        TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_reviews_user_destination (user_id, destination_slug),   -- one review per traveller per place
+  INDEX idx_reviews_destination (destination_slug),
+  CONSTRAINT chk_reviews_rating CHECK (rating BETWEEN 1 AND 5),
+  CONSTRAINT fk_reviews_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS contacts (

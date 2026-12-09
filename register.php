@@ -52,7 +52,7 @@ $userId = $insert->insert_id;
 $insert->close();
 
 // Signed in straight away, then back to the page they were on.
-log_user_in(['id' => $userId, 'username' => $username, 'email' => $email]);
+log_user_in(['id' => $userId, 'username' => $username, 'email' => $email, 'role' => 'user']);
 
 header('Location: ' . $next);
 exit;

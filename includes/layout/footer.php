@@ -29,6 +29,9 @@
     </div>
 </footer>
 
+<?php foreach ($page['cdn']['js'] as [$url, $integrity]): ?>
+    <script src="<?= e($url) ?>" integrity="<?= e($integrity) ?>" crossorigin="anonymous" defer></script>
+<?php endforeach; ?>
 <script src="<?= e(asset('assets/js/main.js')) ?>" defer></script>
 <?php foreach ($page['js'] as $script): ?>
     <script src="<?= e(asset('assets/js/' . $script . '.js')) ?>" defer></script>

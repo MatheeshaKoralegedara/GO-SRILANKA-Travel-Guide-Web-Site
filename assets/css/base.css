@@ -492,10 +492,142 @@ textarea {
     gap: 10px;
 }
 
-.site-nav__user {
-    font-size: 14px;
-    color: var(--muted);
+.site-nav__link,
+.site-nav__account {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration: none;
     white-space: nowrap;
+}
+
+.site-nav__link:hover,
+.site-nav__account:hover,
+.site-nav__account[aria-current="page"] {
+    color: var(--green);
+}
+
+.site-nav__avatar {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--green);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.site-header--overlay .site-nav__link,
+.site-header--overlay .site-nav__account {
+    color: #fff;
+}
+
+.site-header--overlay .site-nav__avatar {
+    background-color: var(--saffron);
+    color: var(--ink);
+}
+
+/* Booking status label (My trips, booking page, admin) */
+.status {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status--pending {
+    background-color: #fdf1dc;
+    color: var(--saffron-text);
+}
+
+.status--confirmed {
+    background-color: var(--success-bg);
+    color: var(--success);
+}
+
+.status--cancelled {
+    background-color: var(--danger-bg);
+    color: var(--danger);
+}
+
+.btn--danger-outline {
+    background-color: var(--surface);
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+.btn--danger-outline:hover {
+    background-color: var(--danger-bg);
+}
+
+/* Star rating (reviews) */
+.stars {
+    display: inline-flex;
+    gap: 1px;
+    vertical-align: -1px;
+    line-height: 1;
+}
+
+.stars__star {
+    color: var(--line-strong);
+}
+
+.stars__star.is-on {
+    color: var(--saffron);
+}
+
+/* Heart button: save a destination to the wishlist */
+.save-form {
+    display: contents;
+}
+
+.save-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.92);
+    color: var(--ink);
+    box-shadow: 0 2px 8px rgba(19, 35, 31, 0.18);
+    cursor: pointer;
+    transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.save-btn svg {
+    fill: none;
+    transition: fill 0.15s ease;
+}
+
+.save-btn:hover {
+    transform: scale(1.08);
+    color: #d6455d;
+}
+
+.save-btn[aria-pressed="true"] {
+    color: #d6455d;
+}
+
+.save-btn[aria-pressed="true"] svg {
+    fill: currentColor;
+}
+
+.save-btn:focus-visible {
+    outline: 3px solid var(--saffron);
+    outline-offset: 2px;
+}
+
+.save-btn.is-busy {
+    opacity: 0.6;
+    pointer-events: none;
 }
 
 .nav-toggle {

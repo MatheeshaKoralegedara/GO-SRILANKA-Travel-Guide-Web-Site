@@ -48,7 +48,7 @@
     color: #fff;
 }
 
-.detail-hero__panel p:last-child {
+.detail-hero__panel h1 + p {
     font-size: 17px;
 }
 
@@ -307,4 +307,178 @@
         position: static;
         max-width: none;
     }
+}
+
+/* ---------- Rating + heart under the hero heading ---------- */
+.detail-hero__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.detail-hero__rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    text-decoration: none;
+}
+
+.detail-hero__rating:hover {
+    text-decoration: underline;
+}
+
+.detail-hero__rating .stars__star:not(.is-on) {
+    color: rgba(255, 255, 255, 0.35);
+}
+
+/* ---------- Reviews ---------- */
+.reviews__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 20px;
+    margin-bottom: 16px;
+}
+
+.reviews__head h2 {
+    margin: 0;
+}
+
+.reviews__summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+}
+
+.reviews__summary strong {
+    color: var(--ink);
+}
+
+.reviews__note {
+    padding: 16px 20px;
+    border-radius: var(--radius-md);
+    background-color: var(--green-tint);
+    color: var(--ink-soft);
+}
+
+.reviews .notice {
+    margin-bottom: 16px;
+}
+
+.review-form {
+    display: grid;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.review-form h3 {
+    font-size: 20px;
+}
+
+.review-form .btn {
+    justify-self: start;
+}
+
+/* Star picker: radios are listed 5 → 1 and shown 1 → 5, so "checked ~ label" fills the stars to its left */
+.star-input {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.star-input__options {
+    display: inline-flex;
+    flex-direction: row-reverse;
+    gap: 4px;
+    margin-top: 6px;
+}
+
+.star-input input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.star-input label {
+    font-size: 32px;
+    line-height: 1;
+    color: var(--line-strong);
+    cursor: pointer;
+    transition: color 0.1s ease, transform 0.1s ease;
+}
+
+.star-input input:checked ~ label {
+    color: var(--saffron);
+}
+
+/* While hovering, preview the hovered rating instead of the chosen one */
+.star-input__options:hover label {
+    color: var(--line-strong);
+}
+
+.star-input__options label:hover,
+.star-input__options label:hover ~ label {
+    color: var(--saffron);
+}
+
+.star-input input:focus-visible + label {
+    outline: 3px solid var(--saffron);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.review-list {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.review {
+    padding: 20px 22px;
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-card);
+}
+
+.review__head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.review__head > div {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.review__avatar {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--green-tint);
+    color: var(--green);
+    font-weight: 600;
+}
+
+.review__date {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.review p {
+    color: var(--ink-soft);
 }

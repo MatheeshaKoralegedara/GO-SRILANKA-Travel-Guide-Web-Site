@@ -9,7 +9,11 @@ if (isset($_GET['login_required'])) {
 
 require_once __DIR__ . '/db_connect.php';
 require_once __DIR__ . '/includes/destinations.php';
+require_once __DIR__ . '/includes/wishlist.php';
+require_once __DIR__ . '/includes/reviews.php';
 
+$savedSlugs   = wishlist_slugs($conn);
+$ratings      = rating_summaries($conn);
 $destinations = get_published_destinations($conn);
 $interests    = all_interests($destinations);
 $month        = (int) date('n');

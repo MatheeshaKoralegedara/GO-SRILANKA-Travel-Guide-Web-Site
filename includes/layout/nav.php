@@ -32,7 +32,13 @@ $overlay = $page['navOverlay'];
 
             <div class="site-nav__actions">
                 <?php if (is_logged_in()): ?>
-                    <span class="site-nav__user">Hi, <?= e($_SESSION['username']) ?></span>
+                    <?php if (is_admin()): ?>
+                        <a href="admin/index.php" class="site-nav__link">Admin</a>
+                    <?php endif; ?>
+                    <a href="my-trips.php" class="site-nav__account"<?= $page['active'] === 'trips' ? ' aria-current="page"' : '' ?>>
+                        <span class="site-nav__avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($_SESSION['username'], 0, 1))) ?></span>
+                        My trips
+                    </a>
                     <a href="logout.php" class="btn <?= $overlay ? 'btn--ghost-light' : 'btn--outline' ?>">Log out</a>
                 <?php else: ?>
                     <a href="<?= e(login_url()) ?>" class="btn <?= $overlay ? 'btn--ghost-light' : 'btn--outline' ?>">Sign in</a>

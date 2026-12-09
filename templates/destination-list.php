@@ -11,6 +11,11 @@ $page = [
     'css'    => ['cards', 'destinations'],
     'js'     => ['destinations'],
     'active' => 'destinations',
+    // Interactive map (Leaflet + OpenStreetMap). Without it, the drawn island map below is shown.
+    'cdn'    => [
+        'css' => [['https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=']],
+        'js'  => [['https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=']],
+    ],
 ];
 require __DIR__ . '/../includes/layout/header.php';
 
@@ -29,12 +34,14 @@ $hasFilters    = $filters['q'] !== '' || $filters['interest'] !== '' || $month !
         <aside class="explore__side">
             <div class="map-card">
                 <h2 class="map-card__title">On the map</h2>
-                <div class="island-map">
+                <div class="island-map" data-live-map>
                     <img src="assets/img/sri-lanka-map.svg" alt="" width="235" height="405">
                     <?php foreach ($allDestinations as $destination): ?>
                         <?php $pin = map_pin_position($destination); if (!$pin) { continue; } ?>
                         <a class="map-pin<?= $pin['left'] > 55 ? ' map-pin--label-left' : '' ?><?= in_array($destination['slug'], $visibleSlugs, true) ? '' : ' is-dimmed' ?>"
                            href="destination.php?slug=<?= e(rawurlencode($destination['slug'])) ?>"
+                           data-lat="<?= e($destination['latitude']) ?>" data-lng="<?= e($destination['longitude']) ?>"
+                           data-name="<?= e($destination['name']) ?>" data-province="<?= e($destination['province']) ?>"
                            style="left: <?= $pin['left'] ?>%; top: <?= $pin['top'] ?>%">
                             <span class="map-pin__dot" aria-hidden="true"></span>
                             <span class="map-pin__label"><?= e($destination['name']) ?></span>

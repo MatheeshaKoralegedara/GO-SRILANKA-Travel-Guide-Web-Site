@@ -29,3 +29,42 @@
         }
     });
 })();
+
+// Heart buttons: save or remove a destination without reloading the page.
+// Without JavaScript (or if the request fails) the form posts normally.
+document.addEventListener('submit', async (event) => {
+    const form = event.target.closest('[data-save-form]');
+    if (!form) {
+        return;
+    }
+    event.preventDefault();
+
+    const button = form.querySelector('.save-btn');
+    button.classList.add('is-busy');
+    try {
+        const response = await fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            headers: { Accept: 'application/json' },
+        });
+        if (!response.ok) {
+            throw new Error('Request failed');
+        }
+        const { saved } = await response.json();
+        // The same destination can appear twice on a page (e.g. hero and card).
+        document.querySelectorAll('.save-btn[data-save-slug="' + CSS.escape(button.dataset.saveSlug) + '"]')
+            .forEach((other) => other.setAttribute('aria-pressed', String(saved)));
+    } catch (error) {
+        HTMLFormElement.prototype.submit.call(form);
+    } finally {
+        button.classList.remove('is-busy');
+    }
+});
+
+// Forms with data-confirm ask before submitting (e.g. "Cancel request").
+document.addEventListener('submit', (event) => {
+    const form = event.target.closest('form[data-confirm]');
+    if (form && !window.confirm(form.dataset.confirm)) {
+        event.preventDefault();
+    }
+});

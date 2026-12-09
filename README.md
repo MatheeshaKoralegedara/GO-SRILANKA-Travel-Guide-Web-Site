@@ -27,6 +27,11 @@ The site includes:
 - 📩 **Contact Form** – Visitors can reach out via `contact.php`.
 - 🛎️ **Booking Wizard** – `booknow.php` plans a trip in 4 steps (trip, travellers, stay & extras, review) with a live trip summary; it still works without JavaScript. Each request gets a reference like GSL-00001 and a status.
 - 🔐 **Sign in** – One page (`login.php`) to sign in or create an account; it returns you to the page you were on.
+- 🧳 **My Trips** – `my-trips.php` lists your upcoming and past bookings with their status, lets you cancel a request that isn’t confirmed yet, and shows your saved destinations.
+- ❤️ **Wishlist** – A heart on every destination saves it to your account.
+- ⭐ **Reviews** – Travellers with a confirmed trip can rate a destination (1–5 stars) and write a review; ratings show on the cards.
+- 🗺️ **Interactive Map** – OpenStreetMap pins (Leaflet) on the Destinations page; a drawn island map is shown if it can’t load.
+- 🛠️ **Admin Area** – `admin/` for staff: confirm or cancel bookings, read contact messages, remove reviews, and edit or hide destinations.
 - 📱 **Responsive Design** (works on desktop & mobile).
 
 ---
@@ -58,10 +63,11 @@ Follow these steps to run the project locally.
    ```
 2. Copy the project folder into `C:\xampp\htdocs\` (or your web server's root) and start **Apache** and **MySQL** in XAMPP.
 3. Create the database: open phpMyAdmin → **Import** → choose `database/schema.sql`, then import `database/seed.sql` (the destination content).
-   - Already have an older `gsl_database`? Import the files in `database/migrations/` you have not run yet, in order (`001_link_bookings_to_users.sql`, then `002_ui_v2.sql`), before `seed.sql`.
-   - Re-importing `schema.sql` is safe: it only creates tables that are missing. Re-importing `seed.sql` resets the destination content.
+   - Already have an older `gsl_database`? Import the files in `database/migrations/` you have not run yet, in order (`001_link_bookings_to_users.sql`, `002_ui_v2.sql`, then `003_accounts_reviews_admin.sql`), before `seed.sql`.
+   - Re-importing `schema.sql` is safe: it only creates tables that are missing. Re-importing `seed.sql` resets the destination content, including changes made in the admin area (wishlists and reviews are kept).
 4. Copy `config.example.php` to `config.php` and set your database user and password. (`config.php` is not committed.)
 5. Open `http://localhost/GO-SRILANKA-Travel-Guide-Web-Site/start.php`.
+6. (Optional) Give your account access to the admin area: register on the site, then run `C:\xampp\php\php.exe tools\make-admin.php your-username` and open `admin/`.
 
 ---
 

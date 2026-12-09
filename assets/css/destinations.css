@@ -167,3 +167,56 @@
 .results-count strong {
     color: var(--ink);
 }
+
+/* ---------- Interactive map (Leaflet, see destinations.js) ---------- */
+.island-map.is-live > img,
+.island-map.is-live > .map-pin {
+    display: none;
+}
+
+.live-map {
+    position: absolute;
+    inset: 0;
+    z-index: 0;                 /* keep Leaflet's layers under the sticky header */
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.live-pin {
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background-color: var(--green);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.live-pin:hover,
+.live-pin:focus-visible {
+    background-color: var(--saffron);
+    outline: none;
+}
+
+.live-pin.is-dimmed {
+    background-color: var(--muted);
+    opacity: 0.55;
+}
+
+.live-popup {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-family: var(--font-body);
+}
+
+.live-popup strong {
+    font-size: 15px;
+}
+
+.live-popup span {
+    color: var(--muted);
+}
+
+.live-popup a {
+    margin-top: 6px;
+    font-weight: 600;
+    color: var(--green);
+}

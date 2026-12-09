@@ -8,9 +8,13 @@
 require_once __DIR__ . '/includes/security.php';
 require_once __DIR__ . '/db_connect.php';
 require_once __DIR__ . '/includes/destinations.php';
+require_once __DIR__ . '/includes/wishlist.php';
+require_once __DIR__ . '/includes/reviews.php';
 
-$slug  = is_string($_GET['slug'] ?? null) ? trim($_GET['slug']) : '';
-$month = parse_month($_GET['month'] ?? null);
+$slug       = is_string($_GET['slug'] ?? null) ? trim($_GET['slug']) : '';
+$month      = parse_month($_GET['month'] ?? null);
+$savedSlugs = wishlist_slugs($conn);
+$ratings    = rating_summaries($conn);
 
 if ($slug === '') {
     $allDestinations = get_published_destinations($conn);

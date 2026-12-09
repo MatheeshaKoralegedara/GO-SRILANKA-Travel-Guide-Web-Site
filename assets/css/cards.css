@@ -87,7 +87,7 @@
     outline: none;
 }
 
-.dest-card:focus-within {
+.dest-card:has(.dest-card__link:focus-visible) {
     outline: 3px solid var(--saffron);
     outline-offset: 2px;
 }
@@ -116,5 +116,27 @@
     border-radius: var(--radius-md);
     background-color: var(--surface);
     text-align: center;
+    color: var(--muted);
+}
+
+/* Heart button sits above the card-wide title link */
+.dest-card .save-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 2;
+}
+
+.dest-card__rating {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.dest-card__rating span:not([class]) {
+    font-weight: 400;
     color: var(--muted);
 }

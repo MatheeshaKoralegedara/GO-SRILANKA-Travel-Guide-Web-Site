@@ -49,24 +49,3 @@
     margin: 0;
 }
 
-.status {
-    padding: 6px 12px;
-    border-radius: var(--radius-pill);
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.status--pending {
-    background-color: #fdf1dc;
-    color: var(--saffron-text);
-}
-
-.status--confirmed {
-    background-color: var(--success-bg);
-    color: var(--success);
-}
-
-.status--cancelled {
-    background-color: var(--danger-bg);
-    color: var(--danger);
-}
