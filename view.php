@@ -1,99 +1,91 @@
 <?php
+require_once __DIR__ . '/includes/security.php';
+require_login();
+require_once __DIR__ . '/db_connect.php';
+require_once __DIR__ . '/includes/booking_options.php';
 
-$conn = mysqli_connect("localhost", "root", "", "gsl_database");
+// Show one booking, and only if it belongs to the logged-in user.
+$bookingId = filter_var($_GET['id'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+$booking   = null;
 
-if (!$conn) {
-    die("Connection failed: " . mysqli_connect_error());
+if ($bookingId !== false) {
+    $userId = (int) $_SESSION['user_id'];
+    $stmt = $conn->prepare('SELECT * FROM bookings WHERE id = ? AND user_id = ? LIMIT 1');
+    $stmt->bind_param('ii', $bookingId, $userId);
+    $stmt->execute();
+    $booking = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
 }
 
-
-$sql = "SELECT * FROM bookings ORDER BY id DESC LIMIT 1";
-$result = mysqli_query($conn, $sql);
-
-
-?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Booking Details</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f4;
-            padding: 40px;
-            text-align: center;
-        }
-
-        .message {
-            padding: 20px;
-            background-color: #d4edda;
-            color: #155724;
-            border: 2px solid #c3e6cb;
-            border-radius: 10px;
-            font-size: 18px;
-            margin-bottom: 30px;
-        }
-
-        .details-container {
-            background-color: #ffffff;
-            max-width: 600px;
-            margin: auto;
-            padding: 25px;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
-            text-align: left;
-        }
-
-        .details-container h2 {
-            margin-bottom: 20px;
-            color: #2a2c3a;
-        }
-
-        .details-container p {
-            margin: 8px 0;
-            font-size: 16px;
-            color: #333;
-        }
-
-        .back-link {
-            display: inline-block;
-            margin-top: 25px;
-            font-weight: bold;
-            color: #007bff;
-            text-decoration: none;
-        }
-
-        .back-link:hover {
-            text-decoration: underline;
-        }
-    </style>
-</head>
-<body>
-
-<?php
-if (mysqli_num_rows($result) > 0) {
-    $row = mysqli_fetch_assoc($result);
-    echo "<div class='message'>Booking request submitted successfully!</div>";
-    echo "<div class='details-container'>
-            <h2>Your Booking Details</h2>
-            <p><strong>Full Name:</strong> " . htmlspecialchars($row['full_name']) . "</p>
-            <p><strong>Email:</strong> " . htmlspecialchars($row['email']) . "</p>
-            <p><strong>Phone:</strong> " . htmlspecialchars($row['phone']) . "</p>
-            <p><strong>Destination:</strong> " . htmlspecialchars($row['destination']) . "</p>
-            <p><strong>Adults:</strong> " . htmlspecialchars($row['adults']) . "</p>
-            <p><strong>Children:</strong> " . htmlspecialchars($row['children']) . "</p>
-            <p><strong>Travel Date:</strong> " . htmlspecialchars($row['travel_date']) . "</p>
-            <p><strong>Duration:</strong> " . htmlspecialchars($row['duration']) . " days</p>
-            <p><strong>Special Requests:</strong> " . nl2br(htmlspecialchars($row['special_requests'])) . "</p>
-            <a class='back-link' href='start.php'>← Back to Home</a>
-          </div>";
-} else {
-    echo "<div class='message' style='background-color:#f8d7da; color:#721c24;'>No booking records found.</div>";
+if (!$booking) {
+    http_response_code(404);
 }
 
-mysqli_close($conn);
-?>
+$flash = $_SESSION['trips_flash'] ?? null;   // after "Cancel request"
+unset($_SESSION['trips_flash']);
 
-</body>
-</html>
+$page = ['title' => $booking ? 'Your booking' : 'Booking not found', 'css' => ['confirmation'], 'active' => 'trips', 'noindex' => true];
+require __DIR__ . '/includes/layout/header.php';
+
+if ($booking) {
+    $reference  = booking_reference($booking);
+    $status     = $booking['status'] ?? 'pending';
+    $extras     = extras_labels($booking['extras'] ?? null);
+    $travellers = travellers_text($booking);
+}
+?>
+<main id="main" tabindex="-1" class="narrow-page">
+    <?php if (!$booking): ?>
+        <h1>Booking not found</h1>
+        <p class="lead">We couldn’t find that booking in your account.</p>
+        <div class="actions"><a class="btn btn--primary" href="booknow.php">Book a trip</a></div>
+    <?php else: ?>
+        <?php if (isset($_GET['submitted']) && $status !== 'cancelled'): ?>
+            <section class="confirmation" role="status">
+                <span class="confirmation__icon" aria-hidden="true">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                </span>
+                <h1>Request sent</h1>
+                <p>Your reference is <strong><?= e($reference) ?></strong>. Our team will confirm availability and price by email to <?= e($booking['email']) ?>.</p>
+            </section>
+        <?php else: ?>
+            <p class="breadcrumb"><a href="my-trips.php">My trips</a> / <?= e($reference) ?></p>
+            <h1 class="booking-title">Booking <?= e($reference) ?></h1>
+        <?php endif; ?>
+
+        <?php if ($flash): ?>
+            <div class="notice notice--<?= $flash[0] === 'success' ? 'success' : 'error' ?>" role="<?= $flash[0] === 'success' ? 'status' : 'alert' ?>"><?= e($flash[1]) ?></div>
+        <?php endif; ?>
+
+        <section class="card booking-details" aria-labelledby="details-title">
+            <div class="booking-details__head">
+                <h2 id="details-title">Trip details</h2>
+                <span class="status status--<?= e($status) ?>"><?= e(BOOKING_STATUS_LABELS[$status] ?? $status) ?></span>
+            </div>
+            <dl class="detail-list">
+                <dt>Reference</dt><dd><?= e($reference) ?></dd>
+                <dt>Destination</dt><dd><?= e($booking['destination'] === 'custom' ? 'Custom tour' : $booking['destination']) ?></dd>
+                <dt>Dates</dt><dd><?= e(trip_dates($booking)) ?></dd>
+                <dt>Length</dt><dd><?= e($booking['duration']) ?> days</dd>
+                <dt>Travellers</dt><dd><?= e($travellers) ?></dd>
+                <?php if (!empty($booking['accommodation'])): ?>
+                    <dt>Stay</dt><dd><?= e(ACCOMMODATION_OPTIONS[$booking['accommodation']][0] ?? $booking['accommodation']) ?></dd>
+                <?php endif; ?>
+                <dt>Extras</dt><dd><?= e($extras ? implode(', ', $extras) : 'None') ?></dd>
+                <dt>Lead traveller</dt><dd><?= e($booking['full_name']) ?></dd>
+                <dt>Email</dt><dd><?= e($booking['email']) ?></dd>
+                <dt>Phone</dt><dd><?= e($booking['phone'] ?? '—') ?></dd>
+                <?php if (trim((string) $booking['special_requests']) !== ''): ?>
+                    <dt>Special requests</dt><dd><?= nl2br(e($booking['special_requests'])) ?></dd>
+                <?php endif; ?>
+            </dl>
+        </section>
+
+        <div class="actions">
+            <a class="btn btn--primary" href="my-trips.php">Go to my trips</a>
+            <a class="btn btn--outline" href="destination.php">Explore more destinations</a>
+            <?php if (booking_can_be_cancelled($booking)) { require __DIR__ . '/templates/partials/cancel-booking-form.php'; } ?>
+        </div>
+    <?php endif; ?>
+</main>
+<?php require __DIR__ . '/includes/layout/footer.php'; ?>

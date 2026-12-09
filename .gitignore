@@ -1,0 +1,14 @@
+# Local configuration with database credentials
+config.php
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Composer libraries (run `composer install` to get them)
+/vendor/
+
+# Emails saved by the 'log' mail driver
+/storage/mail/

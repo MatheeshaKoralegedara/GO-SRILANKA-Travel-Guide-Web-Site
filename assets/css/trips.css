@@ -1,0 +1,98 @@
+/* My trips (my-trips.php) */
+
+.trips {
+    display: grid;
+    gap: 48px;
+    padding-bottom: 72px;
+}
+
+.trips section > h2,
+.trips__head h2 {
+    margin-bottom: 16px;
+    font-size: 26px;
+}
+
+.trips__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.trip-list {
+    display: grid;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.trip {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr) auto;
+    gap: 20px;
+    align-items: center;
+    padding: 14px 20px 14px 14px;
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-card);
+}
+
+.trip.is-cancelled {
+    opacity: 0.7;
+}
+
+.trip__media {
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-sm);
+    background-color: var(--green-tint);
+}
+
+.trip__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.trip__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.trip__title {
+    margin: 6px 0 4px;
+    font-size: 22px;
+}
+
+.trip__details {
+    color: var(--ink-soft);
+}
+
+.trip__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.trip__actions form {
+    margin: 0;
+}
+
+@media (max-width: 760px) {
+    .trip {
+        grid-template-columns: 96px minmax(0, 1fr);
+    }
+
+    .trip__actions {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
+    }
+}

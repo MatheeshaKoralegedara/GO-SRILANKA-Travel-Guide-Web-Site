@@ -1,57 +1,34 @@
 <?php
-session_start(); 
+require_once __DIR__ . '/includes/security.php';
+require_valid_post();
+require_once __DIR__ . '/db_connect.php';
 
-require_once 'db_connect.php'; 
+$usernameOrEmail = trim((string) ($_POST['username'] ?? ''));
+$password        = (string) ($_POST['password'] ?? '');
+$next            = safe_return_path($_POST['next'] ?? null);
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $username_or_email = trim($_POST['username']);
-    $password = $_POST['password'];
-
-    if (empty($username_or_email) || empty($password)) {
-        $_SESSION['login_error'] = "Both username/email and password are required.";
-        header("Location: start.php?login_failed=true"); 
-        exit();
-    }
-
-
-
-    $sql = "SELECT id, username, email, password FROM users WHERE username = ? OR email = ?";
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param("ss", $username_or_email, $username_or_email);
-    $stmt->execute();
-    $result = $stmt->get_result();
-
-    if ($result->num_rows === 1) {
-        $user = $result->fetch_assoc();
-
-        
-        if (password_verify($password, $user['password'])) {
-            // Password is correct, set session variables
-            $_SESSION['user_id'] = $user['id'];
-            $_SESSION['username'] = $user['username'];
-            $_SESSION['email'] = $user['email'];
-
-          
-            header("Location: destination.php"); 
-            exit();
-        } else {
-            
-            $_SESSION['login_error'] = "Invalid username/email or password.";
-            header("Location: start.php?login_failed=true");
-            exit();
-        }
-    } else {
-        
-        $_SESSION['login_error'] = "Invalid username/email or password.";
-        header("Location: start.php?login_failed=true");
-        exit();
-    }
-
-    $stmt->close();
-    $conn->close();
-} else {
-    
-    header("Location: start.php");
-    exit();
+function login_failed(string $message, string $username, string $next): void
+{
+    $_SESSION['auth_flash'] = ['error' => $message, 'old' => ['username' => $username]];
+    header('Location: ' . login_url($next));
+    exit;
 }
-?>
+
+if ($usernameOrEmail === '' || $password === '') {
+    login_failed('Please enter your username (or email) and password.', $usernameOrEmail, $next);
+}
+
+$stmt = $conn->prepare('SELECT id, username, email, password, role FROM users WHERE username = ? OR email = ? LIMIT 1');
+$stmt->bind_param('ss', $usernameOrEmail, $usernameOrEmail);
+$stmt->execute();
+$user = $stmt->get_result()->fetch_assoc();
+$stmt->close();
+
+if (!$user || !password_verify($password, $user['password'])) {
+    login_failed('That username/email and password don’t match. Please try again.', $usernameOrEmail, $next);
+}
+
+log_user_in($user);
+
+header('Location: ' . $next);
+exit;

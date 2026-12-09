@@ -1,0 +1,464 @@
+/* Admin area (admin/) — uses the tokens and components from base.css */
+
+.admin {
+    background-color: var(--sand);
+}
+
+.admin-shell {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    min-height: 100vh;
+}
+
+/* ---------- Sidebar ---------- */
+.admin-sidebar {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    height: 100vh;
+    padding: 28px 18px;
+    background-color: var(--green-dark);
+    color: #cfe0da;
+}
+
+.admin-sidebar__brand {
+    font-family: var(--font-heading);
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    text-decoration: none;
+}
+
+.admin-sidebar__brand span {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--saffron);
+}
+
+.admin-sidebar ul {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-sidebar nav a {
+    display: block;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    color: #cfe0da;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.admin-sidebar nav a:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #fff;
+}
+
+.admin-sidebar nav a[aria-current="page"] {
+    background-color: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    box-shadow: inset 3px 0 0 var(--saffron);
+}
+
+.admin-sidebar__footer {
+    display: grid;
+    gap: 8px;
+    margin-top: auto;
+    font-size: 14px;
+}
+
+.admin-sidebar__footer a {
+    color: #fff;
+}
+
+/* ---------- Main column ---------- */
+.admin-main {
+    display: grid;
+    align-content: start;
+    gap: 24px;
+    padding: 36px 40px 64px;
+}
+
+.admin-main h1 {
+    font-size: 34px;
+}
+
+.admin-intro {
+    color: var(--ink-soft);
+}
+
+.admin-empty {
+    padding: 32px;
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+    text-align: center;
+    color: var(--muted);
+}
+
+/* Overview tiles */
+.admin-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-stat {
+    display: grid;
+    gap: 4px;
+    padding: 20px;
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-card);
+}
+
+.admin-stat__value {
+    font-family: var(--font-heading);
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--green);
+}
+
+.admin-stat a,
+.admin-stat span:last-child {
+    font-size: 14px;
+    color: var(--ink-soft);
+}
+
+.admin-panel {
+    display: grid;
+    gap: 14px;
+}
+
+.admin-panel__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.admin-panel__head h2 {
+    font-size: 22px;
+}
+
+/* Tables */
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-card);
+    font-size: 15px;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.admin-table th {
+    background-color: var(--green-tint);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-soft);
+}
+
+.admin-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.admin-table__text {
+    max-width: 420px;
+}
+
+.admin-table__actions {
+    white-space: nowrap;
+}
+
+.admin-table__actions .btn {
+    margin-right: 10px;
+}
+
+.admin-thumb {
+    display: block;
+    width: 64px;
+    height: 48px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.admin-table form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+}
+
+.admin-link-btn {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--green);
+    font: inherit;
+    font-size: 14px;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* Status tabs */
+.admin-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.admin-tabs a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    background-color: var(--surface);
+    color: var(--ink);
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.admin-tabs a span {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.admin-tabs a[aria-current="page"] {
+    border-color: var(--green);
+    background-color: var(--green);
+    color: #fff;
+}
+
+.admin-tabs a[aria-current="page"] span {
+    color: #cfe0da;
+}
+
+/* Bookings */
+.admin-bookings,
+.admin-messages {
+    display: grid;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-booking,
+.admin-message {
+    padding: 22px 24px;
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-card);
+    scroll-margin-top: 24px;
+}
+
+.admin-booking {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 20px;
+}
+
+.admin-booking:target {
+    outline: 3px solid var(--saffron);
+}
+
+.admin-booking__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.admin-booking__meta strong {
+    color: var(--ink);
+}
+
+.admin-booking h2 {
+    margin: 8px 0 14px;
+    font-size: 21px;
+}
+
+.admin-booking__details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 14px 24px;
+    margin: 0;
+}
+
+.admin-booking__details dt {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.admin-booking__details dd {
+    margin: 2px 0 0;
+}
+
+.admin-booking__requests {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background-color: var(--sand);
+}
+
+.admin-booking__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+}
+
+/* Messages */
+.admin-message {
+    display: grid;
+    gap: 12px;
+}
+
+.admin-message__head {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.admin-message h2 {
+    font-size: 19px;
+}
+
+.admin-message__head p,
+.admin-message time {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.admin-message__body {
+    color: var(--ink-soft);
+}
+
+.admin-message__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.admin-message__actions form {
+    margin: 0;
+}
+
+/* Destination form */
+.admin-form {
+    display: grid;
+    gap: 24px;
+}
+
+.admin-months {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.admin-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--surface);
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.admin-check:has(input:checked) {
+    border-color: var(--green);
+    background-color: var(--green-tint);
+}
+
+.admin-check input {
+    width: 18px;
+    height: 18px;
+    min-height: 0;
+    accent-color: var(--green);
+}
+
+.admin-form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.field__error {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--danger);
+}
+
+.admin [aria-invalid="true"] {
+    border-color: var(--danger);
+}
+
+@media (max-width: 900px) {
+    .admin-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-sidebar {
+        position: static;
+        height: auto;
+        gap: 16px;
+        padding: 18px 5%;
+    }
+
+    .admin-sidebar ul {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .admin-sidebar__footer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+
+    .admin-main {
+        padding: 28px 5% 56px;
+    }
+
+    .admin-booking {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-booking__actions {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .admin-table {
+        display: block;
+        overflow-x: auto;
+    }
+}

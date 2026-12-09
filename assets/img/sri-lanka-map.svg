@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 235 405" role="img" aria-label="Outline map of Sri Lanka">
+  <!-- Simplified coastline. x = (longitude - 79.6) * 100, y = (9.9 - latitude) * 100 (see includes/destinations.php) -->
+  <path d="M64 8 L41 24 L30 50 L32 85 L35 115 L16 167 L23 187 L20 232 L23 269 L25 297 L36 332 L39 348 L61 387 L94 396 L99 398 L119 388 L152 378 L173 368 L192 353 L223 302 L223 249 L210 218 L182 175 L163 133 L140 97 L122 63 L100 40 Z"
+        fill="#F6F3EC" stroke="#0E4A3F" stroke-width="2" stroke-linejoin="round"/>
+</svg>

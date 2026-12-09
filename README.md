@@ -1,81 +1,130 @@
 # 🌴 GO-SRILANKA Travel Guide Website
 
-A simple and interactive travel guide website showcasing the beauty of Sri Lanka.  
-This project highlights top tourist destinations across the island with dedicated pages, images, and descriptions.  
-It also includes booking and contact functionality powered by PHP.
+A travel guide and trip-request website for Sri Lanka, built with plain PHP and MySQL.
+Visitors find the right place for the month they travel, see it on a map, save favourites, and send a trip request in four steps. Staff answer requests from a small admin area.
 
----
-
-## 📌 Overview
-
-Sri Lanka is one of the most attractive travel destinations in South Asia, filled with rich culture, history, and natural beauty.  
-**GO-SRILANKA Travel Guide Website** provides an easy way for visitors to explore destinations like Kandy, Galle, Hambantota, Kurunegala, Trincomalee, Bundala, and more.  
-
-The site includes:
-- Separate destination pages (`kandy.html`, `galle.html`, etc.)
-- Image galleries for each location
-- A **booking page** to reserve tours
-- A **contact form** with PHP backend
-- **User authentication** support (register, login, logout)
+![Home page](docs/screenshots/home.webp)
 
 ---
 
 ## ✨ Features
 
-- 🗺️ **Destination Pages** – Kandy, Ella, Galle, Trincomalee, Hambantota, Bundala, Kurunegala, and others.
-- 📷 **Photo Galleries** – Visual highlights of each location.
-- 📩 **Contact Form** – Visitors can reach out via `contact.php`.
-- 🛎️ **Booking Form** – `booknow.php` for reserving trips.
-- 🔐 **User Management** – Registration and login handled with PHP & database (`register.php`, `process_login.php`, `logout.php`).
-- 📱 **Responsive Design** (works on desktop & mobile).
+**For travellers**
+- 🗓️ **Plan by season** – Every destination has its best months. The home page shows what's ideal for the month you pick, and the Destinations page filters by month, interest (beaches, heritage, hill country…) and search text.
+- 🗺️ **Interactive map** – OpenStreetMap pins (Leaflet) on the Destinations page. If the map can't load, a drawn island map is shown instead.
+- 🏛️ **Destination pages** – Key facts, top things to do, a 12-month season bar, a map, traveller reviews and a "Plan this trip" box.
+- 🛎️ **Booking wizard** – Trip → travellers → stay & extras → review, with a live trip summary. Each request gets a reference like `GSL-00001`. No payment up front: staff confirm the price by email.
+- 🧳 **My Trips** – Upcoming and past bookings with their status, cancelling a request that isn't confirmed yet, and saved destinations.
+- ❤️ **Wishlist** – A heart on every destination saves it to your account.
+- ⭐ **Reviews** – Travellers with a confirmed trip rate a destination from 1 to 5 stars. Ratings show on the cards.
+- ✉️ **Emails** – Booking received, trip confirmed or cancelled, and an auto-reply to contact messages.
+
+**For staff (`admin/`)**
+- Confirm or cancel booking requests (the traveller gets an email).
+- Read contact messages and reply by email.
+- Remove reviews.
+- Edit or hide destinations: text, best months, map position.
+
+**Under the hood**
+- 🔒 Prepared SQL statements, CSRF tokens on every form, password hashing, safe sessions, and escaping of everything shown on a page.
+- ♿ WCAG 2.1 AA checked with axe on every page, keyboard navigation, a skip link, and support for "reduce motion".
+- 🔎 Descriptions, link previews (Open Graph), structured data (schema.org), a sitemap and `robots.txt`.
+- 📱 Responsive from phone to desktop. Pages work without JavaScript; scripts make them faster.
+
+---
+
+## 📸 Screenshots
+
+| Destinations with map and filters | Destination page |
+| --- | --- |
+| ![Destinations](docs/screenshots/destinations.webp) | ![Kandy destination page](docs/screenshots/destination-detail.webp) |
+| **Booking wizard (review step)** | **My Trips** |
+| ![Booking wizard](docs/screenshots/booking-wizard.webp) | ![My Trips](docs/screenshots/my-trips.webp) |
+| **Admin: booking requests** | **On a phone** |
+| ![Admin bookings](docs/screenshots/admin-bookings.webp) | <img src="docs/screenshots/mobile-home.webp" alt="Home page on a phone" width="45%"> <img src="docs/screenshots/mobile-menu.webp" alt="Menu on a phone" width="45%"> |
 
 ---
 
 ## 🛠️ Built With
 
-- **HTML5** – Structure of web pages
-- **CSS3** – Styling and layout
-- **JavaScript** – Basic interactivity
-- **PHP** – Backend logic (forms, login, DB connection)
-- **MySQL** – Database support (`db_connect.php`)
+- **PHP 8.1+** (no framework) with **mysqli**
+- **MySQL / MariaDB**
+- **HTML, CSS and plain JavaScript** (no build step)
+- [**Leaflet**](https://leafletjs.com/) + **OpenStreetMap** for the map
+- [**PHPMailer**](https://github.com/PHPMailer/PHPMailer) for sending email (installed with Composer)
 
 ---
 
 ## 🚀 Getting Started
 
-Follow these steps to run the project locally.
-
 ### ✅ Prerequisites
-- [XAMPP](https://www.apachefriends.org/) / [WAMP](https://www.wampserver.com/) / Local Apache+MySQL+PHP setup
-- PHP 7.0+
-- MySQL database
+- [XAMPP](https://www.apachefriends.org/) (or any Apache + MySQL/MariaDB + PHP 8.1+ setup)
+- [Composer](https://getcomposer.org/), only if you want to send real emails
 
 ### 🔧 Installation
 
-1. Clone this repository:
+1. Clone the repository into `C:\xampp\htdocs\`:
    ```bash
    git clone https://github.com/MatheeshaKoralegedara/GO-SRILANKA-Travel-Guide-Web-Site.git
+   ```
+2. Start **Apache** and **MySQL** in the XAMPP Control Panel.
+3. Create the database. In phpMyAdmin → **Import**, import `database/schema.sql`, then `database/seed.sql` (the destination content).
+4. Copy `config.example.php` to `config.php` and set your database user and password. `config.php` is never committed.
+5. Open <http://localhost/GO-SRILANKA-Travel-Guide-Web-Site/start.php>.
 
+### 🛠️ Admin access
 
-   ## 📸 Screenshots
+Create an account on the site, then make it an admin:
 
-### 🏠 Home Page
-<img width="1920" height="1080" alt="Screenshot (863)" src="https://github.com/user-attachments/assets/2cccec69-c41b-474d-aae4-905c36bcbca6" />
+```bash
+C:\xampp\php\php.exe tools\make-admin.php your-username
+```
 
-### 🔐 Registration Page
-<img width="1920" height="1080" alt="Screenshot (864)" src="https://github.com/user-attachments/assets/aa1d0cb0-b0c9-448a-a8ab-bff1db8f0269" />
+Sign out and back in. An **Admin** link appears in the menu, or open `admin/` directly.
+To take the access away, run the same command with `--remove` at the end.
 
-### 🔐 Login Page
-<img width="1920" height="1080" alt="Screenshot (865)" src="https://github.com/user-attachments/assets/a2abc76d-336a-4e83-a6d5-77c13b09663b" />
+### ✉️ Email
 
-### 🗺️ Destinations Page
-<img width="1920" height="1080" alt="Screenshot (867)" src="https://github.com/user-attachments/assets/f42a05c7-22ed-455c-90d7-6e11ef642642" />
+By default (`'driver' => 'log'` in `config.php`), emails are **not sent**. Each one is saved as an `.eml` file in `storage/mail/`; double-click it to open it in Outlook or Thunderbird. This is handy while developing.
 
-### 🗺️ Destinations Page
-<img width="1920" height="1080" alt="Screenshot (868)" src="https://github.com/user-attachments/assets/e06d4c61-eb0b-4590-b5eb-7a5176fa3913" />
+To send real emails:
+1. Run `composer install` in the project folder (installs PHPMailer into `vendor/`).
+2. In `config.php`, set `'driver' => 'smtp'` and fill in the `smtp` settings. For Gmail, use an [App Password](https://support.google.com/accounts/answer/185833).
+3. Set `staff_email` to the inbox that should receive new bookings and contact messages.
 
-### 📞 Book Now Page
-<img width="1920" height="1080" alt="Screenshot (869)" src="https://github.com/user-attachments/assets/b1232271-baab-483d-8240-c2c986e5a7bf" />
+If sending fails, the booking or message is still saved. The error goes to the PHP error log.
 
+### ♻️ Updating an older copy of the database
 
+Import the files in `database/migrations/` that you haven't run yet, in order, then `database/seed.sql`:
+`001_link_bookings_to_users.sql` → `002_ui_v2.sql` → `003_accounts_reviews_admin.sql`.
 
+- Re-importing `schema.sql` is safe: it only creates missing tables.
+- Re-importing `seed.sql` resets the destination content, including admin edits. Wishlists and reviews are kept.
+
+### 🌍 Going live
+
+- Use HTTPS. The session cookie is then sent over HTTPS only.
+- Set `site_url` in `config.php` so links in emails and link previews use your real address.
+- In `.htaccess`, change the `ErrorDocument` path if the site isn't in a folder called `GO-SRILANKA-Travel-Guide-Web-Site`.
+- Add your sitemap's full address (`…/sitemap.php`) to `robots.txt` and to Google Search Console.
+
+---
+
+## 📁 Project Structure
+
+```
+├── start.php, destination.php, booknow.php, contact.php, login.php, my-trips.php, view.php
+│                         pages (process_*.php, *_toggle.php, *_submit.php handle forms)
+├── admin/                staff area: bookings, messages, reviews, destinations
+├── templates/            page templates and shared parts (destination card, heart button…)
+├── includes/             shared PHP: security, config, destinations, reviews, wishlist, email
+│   └── layout/           header, navigation, footer (site and admin)
+├── assets/css, js, img/  styles, scripts, WebP images
+├── database/             schema.sql, seed.sql, migrations/
+├── tools/                command-line helpers (make-admin.php, optimize-image.php)
+├── storage/mail/         emails saved by the 'log' mail driver (not committed)
+└── docs/screenshots/     README images
+```
+
+Folders that only hold code (`includes/`, `templates/`, `database/`, `tools/`, `storage/`, `vendor/`) are blocked from direct web access with `.htaccess`.

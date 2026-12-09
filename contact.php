@@ -1,80 +1,72 @@
 <?php
+require_once __DIR__ . '/includes/security.php';
 
-$conn = mysqli_connect("localhost", "root", "", "gsl_database");
-
-if (!$conn) {
-    die("Connection failed: " . mysqli_connect_error());
-}
-
-
-$fullName = $_POST['contactFullName'];
-$email = $_POST['contactEmail'];
-$subject = $_POST['contactSubject'];
-$message = $_POST['contactMessage'];
-
-
-if (empty($fullName) || empty($email) || empty($subject) || empty($message)) {
-    echo "Please fill in all required fields.";
-    exit;
-}
-
-
-$fullName = mysqli_real_escape_string($conn, $fullName);
-$email = mysqli_real_escape_string($conn, $email);
-$subject = mysqli_real_escape_string($conn, $subject);
-$message = mysqli_real_escape_string($conn, $message);
-
-$sql = "INSERT INTO contacts (full_name, email, subject, message)
-        VALUES ('$fullName', '$email', '$subject', '$message')";
-
-$style = "
-<style>
-    body {
-        font-family: Arial, sans-serif;
-        background-color: #f2f2f2;
-        padding: 40px;
-        text-align: center;
-    }
-    .message {
-        padding: 20px;
-        border-radius: 10px;
-        width: 80%;
-        max-width: 500px;
-        margin: 40px auto;
-        font-size: 18px;
-    }
-    .success {
-        background-color: #d4edda;
-        color: #155724;
-        border: 2px solid #c3e6cb;
-    }
-    .error {
-        background-color: #f8d7da;
-        color: #721c24;
-        border: 2px solid #f5c6cb;
-    }
-    a {
-        display: inline-block;
-        margin-top: 15px;
-        text-decoration: none;
-        color: #007bff;
-        font-weight: bold;
-    }
-    a:hover {
-        text-decoration: underline;
-    }
-</style>
-";
-
-if (mysqli_query($conn, $sql)) {
-    echo "<!DOCTYPE html><html><head><title>Success</title>$style</head><body>
-          <div class='message success'>
-              Message sent successfully!<br><a href='start.php'>Back to Home</a>
-          </div></body></html>";
-} else {
-    echo "<!DOCTYPE html><html><head><title>Error</title>$style</head><body>
-          <div class='message error'>Error: " . mysqli_error($conn) . "</div></body></html>";
-}
-
-mysqli_close($conn);
+$page = [
+    'title'       => 'Contact us',
+    'description' => 'Questions about a tour or your trip? Call, email or send the Go Sri Lanka team a message.',
+    'css'         => ['contact'],
+    'active'      => 'contact',
+];
+require __DIR__ . '/includes/layout/header.php';
 ?>
+<main id="main" tabindex="-1">
+    <header class="page-header container">
+        <p class="breadcrumb"><a href="start.php">Home</a> / Contact</p>
+        <h1>Contact us</h1>
+        <p class="lead">Questions about a tour, or help planning your trip? We usually reply within one working day.</p>
+    </header>
+
+    <div class="container contact">
+        <aside class="contact-info" aria-labelledby="get-in-touch">
+            <img class="contact-info__photo" src="assets/img/contact-hero.webp" alt="" width="1600" height="1067" loading="lazy">
+            <div class="contact-info__body">
+                <h2 id="get-in-touch">Get in touch</h2>
+                <ul class="contact-list">
+                    <li>
+                        <span class="contact-list__icon" aria-hidden="true"><i class="fas fa-phone-alt"></i></span>
+                        <div><strong>Phone</strong><a href="tel:+94774000022">+94 77 400 0022</a></div>
+                    </li>
+                    <li>
+                        <span class="contact-list__icon" aria-hidden="true"><i class="fas fa-envelope"></i></span>
+                        <div><strong>Email</strong><a href="mailto:info@gosrilanka.com">info@gosrilanka.com</a></div>
+                    </li>
+                    <li>
+                        <span class="contact-list__icon" aria-hidden="true"><i class="fas fa-map-marker-alt"></i></span>
+                        <div><strong>Office</strong><span>University of Kelaniya, Kelaniya, Sri Lanka</span></div>
+                    </li>
+                    <li>
+                        <span class="contact-list__icon" aria-hidden="true"><i class="fas fa-clock"></i></span>
+                        <div><strong>Hours</strong><span>Mon–Fri, 9 AM – 5 PM</span></div>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+
+        <section class="card card--raised contact-form-card" aria-labelledby="send-message">
+            <h2 id="send-message">Send a message</h2>
+            <form class="form-grid" action="process_contact.php" method="POST">
+                <?= csrf_field() ?>
+                <div class="field">
+                    <label for="contactFullName">Full name</label>
+                    <input type="text" id="contactFullName" name="contactFullName" minlength="2" maxlength="100" autocomplete="name" required>
+                </div>
+                <div class="field">
+                    <label for="contactEmail">Email</label>
+                    <input type="email" id="contactEmail" name="contactEmail" autocomplete="email" required>
+                </div>
+                <div class="field field--full">
+                    <label for="contactSubject">Subject</label>
+                    <input type="text" id="contactSubject" name="contactSubject" maxlength="150" required>
+                </div>
+                <div class="field field--full">
+                    <label for="contactMessage">Message</label>
+                    <textarea id="contactMessage" name="contactMessage" rows="6" maxlength="5000" required></textarea>
+                </div>
+                <div class="field--full">
+                    <button type="submit" class="btn btn--primary btn--large">Send message</button>
+                </div>
+            </form>
+        </section>
+    </div>
+</main>
+<?php require __DIR__ . '/includes/layout/footer.php'; ?>
