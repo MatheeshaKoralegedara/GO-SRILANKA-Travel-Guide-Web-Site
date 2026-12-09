@@ -38,7 +38,7 @@ function email_message(string $subject, string $heading, array $paragraphs, arra
         $html .= '<p style="margin:0;font-size:13px;line-height:1.5;color:#55635f;">' . nl2br(e($note)) . '</p>';
     }
     $html .= '</td></tr>';
-    $html .= '<tr><td style="padding:16px 28px;border-top:1px solid #e4dfd4;font-size:12px;color:#55635f;">GO SRILANKA · +94 77 400 0022 · info@gosrilanka.com</td></tr>';
+    $html .= '<tr><td style="padding:16px 28px;border-top:1px solid #e4dfd4;font-size:12px;color:#55635f;">' . e(email_signature()) . '</td></tr>';
     $html .= '</table></body></html>';
 
     // ---- Plain-text version ----
@@ -55,9 +55,16 @@ function email_message(string $subject, string $heading, array $paragraphs, arra
     if ($note !== null) {
         $text .= "\n" . $note . "\n";
     }
-    $text .= "\n--\nGO SRILANKA · +94 77 400 0022 · info@gosrilanka.com\n";
+    $text .= "\n--\n" . email_signature() . "\n";
 
     return ['subject' => $subject, 'html' => $html, 'text' => $text];
+}
+
+/** "GO SRILANKA · phone · email" (from contact_info() in config.php). */
+function email_signature(): string
+{
+    $contact = contact_info();
+    return implode(' · ', array_filter(['GO SRILANKA', $contact['phone'], $contact['email']], 'strlen'));
 }
 
 /** The trip details shown in booking emails. */

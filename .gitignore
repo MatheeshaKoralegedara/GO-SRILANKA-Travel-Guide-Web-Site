@@ -1,5 +1,6 @@
-# Local configuration with database credentials
-config.php
+# Local configuration with database credentials (only the one in the project root;
+# includes/config.php is code and must be committed)
+/config.php
 
 # OS / editor files
 .DS_Store
@@ -12,3 +13,6 @@ Thumbs.db
 
 # Emails saved by the 'log' mail driver
 /storage/mail/
+
+# Upload package made by tools/build-live.php (contains your live database password)
+/build/

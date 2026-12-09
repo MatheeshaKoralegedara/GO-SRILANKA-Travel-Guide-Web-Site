@@ -13,6 +13,7 @@ $navLinks = [
 $overlay = $page['navOverlay'];
 ?>
 <header class="site-header<?= $overlay ? ' site-header--overlay' : '' ?>">
+    <?= $overlay ? $demoBanner : '' ?>
     <div class="container site-header__inner">
         <a href="start.php" class="site-logo">
             <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="<?= $overlay ? '#F2A93B' : '#C98516' ?>" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c3 4 5 7 5 11a5 5 0 0 1-10 0c0-4 2-7 5-11z"/><path d="M12 22v-6"/></svg>
