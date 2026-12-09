@@ -57,8 +57,9 @@ Follow these steps to run the project locally.
    git clone https://github.com/MatheeshaKoralegedara/GO-SRILANKA-Travel-Guide-Web-Site.git
    ```
 2. Copy the project folder into `C:\xampp\htdocs\` (or your web server's root) and start **Apache** and **MySQL** in XAMPP.
-3. Create the database: open phpMyAdmin → **Import** → choose `database/schema.sql`.
-   - Already have an older `gsl_database`? Import `database/migrations/001_link_bookings_to_users.sql` instead, once.
+3. Create the database: open phpMyAdmin → **Import** → choose `database/schema.sql`, then import `database/seed.sql` (the destination content).
+   - Already have an older `gsl_database` from before v2? Import `database/migrations/001_link_bookings_to_users.sql` once first.
+   - Re-importing `schema.sql` is safe: it only creates tables that are missing. Re-importing `seed.sql` resets the destination content.
 4. Copy `config.example.php` to `config.php` and set your database user and password. (`config.php` is not committed.)
 5. Open `http://localhost/GO-SRILANKA-Travel-Guide-Web-Site/start.php`.
 

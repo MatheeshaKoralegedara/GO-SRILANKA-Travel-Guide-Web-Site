@@ -28,7 +28,7 @@ if (!filter_var($input['email'], FILTER_VALIDATE_EMAIL)) {
 if ($input['phone'] !== '' && !preg_match('/^\+?[0-9 ()-]{7,20}$/', $input['phone'])) {
     $errors[] = 'Phone number may contain digits, spaces, dashes and a leading +.';
 }
-if (!array_key_exists($input['destination'], BOOKING_DESTINATIONS)) {
+if (!array_key_exists($input['destination'], booking_destination_options($conn))) {
     $errors[] = 'Please choose a destination from the list.';
 }
 

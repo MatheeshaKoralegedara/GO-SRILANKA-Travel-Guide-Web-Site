@@ -1,6 +1,7 @@
 -- GO SRILANKA database schema
--- Fresh install:  mysql -u root < database/schema.sql
--- (or import this file in phpMyAdmin)
+-- Fresh install (or import both files in phpMyAdmin, in this order):
+--   mysql -u root < database/schema.sql
+--   mysql -u root < database/seed.sql
 
 CREATE DATABASE IF NOT EXISTS gsl_database
   CHARACTER SET utf8mb4
@@ -31,6 +32,59 @@ CREATE TABLE IF NOT EXISTS bookings (
   created_at        TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_bookings_user (user_id),
   CONSTRAINT fk_bookings_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- ---------- Destinations (one row per city page; add a row to add a city) ----------
+CREATE TABLE IF NOT EXISTS destinations (
+  id                INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  slug              VARCHAR(60)  NOT NULL UNIQUE,        -- used in the URL: destination.php?slug=kandy
+  name              VARCHAR(80)  NOT NULL UNIQUE,        -- "Kandy" (also the value stored on bookings)
+  title             VARCHAR(120) NOT NULL,               -- page heading: "Kandy City"
+  province          VARCHAR(80)  NOT NULL,
+  tagline           VARCHAR(255) NOT NULL,               -- line under the heading
+  image             VARCHAR(120) NOT NULL,               -- file in assets/img/ (card + hero)
+  card_summary      VARCHAR(255) NOT NULL,               -- text on the Destinations card
+  card_highlights   TEXT         NOT NULL,               -- one highlight per line
+  best_time         VARCHAR(80)  NOT NULL,
+  nearby            VARCHAR(255) NULL,
+  about             TEXT         NOT NULL,               -- paragraphs separated by a blank line
+  about_highlights  TEXT         NULL,                   -- one bullet per line
+  map_query         VARCHAR(120) NOT NULL,               -- search text for the embedded map
+  tour_name         VARCHAR(120) NOT NULL,               -- label in the booking form
+  sort_order        SMALLINT     NOT NULL DEFAULT 0,
+  is_published      TINYINT(1)   NOT NULL DEFAULT 1,
+  created_at        TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at        TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS destination_facts (              -- the 4 figures under the hero
+  id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  destination_id  INT UNSIGNED NOT NULL,
+  value           VARCHAR(40)  NOT NULL,                   -- "~500m"
+  label           VARCHAR(80)  NOT NULL,                   -- "Elevation"
+  sort_order      SMALLINT     NOT NULL DEFAULT 0,
+  CONSTRAINT fk_facts_destination FOREIGN KEY (destination_id) REFERENCES destinations(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS destination_seasons (            -- "Best Time to Visit" cards
+  id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  destination_id  INT UNSIGNED NOT NULL,
+  name            VARCHAR(60)  NOT NULL,                   -- "Peak Season"
+  period          VARCHAR(80)  NOT NULL,                   -- "December to April"
+  description     VARCHAR(255) NOT NULL,
+  sort_order      SMALLINT     NOT NULL DEFAULT 0,
+  CONSTRAINT fk_seasons_destination FOREIGN KEY (destination_id) REFERENCES destinations(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS destination_activities (         -- "Featured Activities" cards
+  id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  destination_id  INT UNSIGNED NOT NULL,
+  title           VARCHAR(120) NOT NULL,
+  description     VARCHAR(500) NOT NULL,
+  image           VARCHAR(120) NOT NULL,                   -- file in assets/img/
+  image_alt       VARCHAR(160) NOT NULL,
+  sort_order      SMALLINT     NOT NULL DEFAULT 0,
+  CONSTRAINT fk_activities_destination FOREIGN KEY (destination_id) REFERENCES destinations(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS contacts (
